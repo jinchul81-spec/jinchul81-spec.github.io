@@ -177,6 +177,41 @@
       border-top: 1px solid var(--border-color);
     }
 
+    /* 바둑 규칙 및 초보자 안내 섹션 */
+    .guide-box {
+      width: 100%;
+      max-width: 600px;
+      margin-top: 16px;
+      padding: 18px 20px;
+      background-color: var(--card-color);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      font-size: 13px;
+      color: var(--muted-color);
+      line-height: 1.65;
+    }
+
+    .guide-box h2 {
+      font-size: 16px;
+      color: var(--accent-color);
+      margin-bottom: 10px;
+    }
+
+    .guide-box h3 {
+      font-size: 14px;
+      color: var(--text-color);
+      margin-top: 12px;
+      margin-bottom: 4px;
+    }
+
+    .guide-box ul {
+      padding-left: 18px;
+    }
+
+    .guide-box li {
+      margin-bottom: 4px;
+    }
+
     /* 상단 / 하단 구글 애드센스 광고 위치 */
     .ad-banner {
       width: 100%;
@@ -198,7 +233,7 @@
     footer {
       width: 100%;
       max-width: 600px;
-      margin-top: 24px;
+      margin-top: 8px;
       padding: 16px;
       background-color: var(--card-color);
       border: 1px solid var(--border-color);
@@ -286,6 +321,34 @@
       전적: 0승 0패 (승률 0%)
     </div>
   </main>
+
+  <!-- 바둑 규칙 및 초보자 안내 -->
+  <section class="guide-box">
+    <h2>바둑 규칙 및 초보자 가이드</h2>
+    <p>
+      바둑은 흑돌(사용자)과 백돌(AI)이 번갈아 교차점에 돌을 놓으며 집을 넓히고 상대 돌을 따내는 전략 보드게임입니다.
+    </p>
+
+    <h3>판 크기별 특징</h3>
+    <ul>
+      <li><strong>초급 (9×9):</strong> 판이 작아 초반 접전과 돌 따내기 연습에 가장 적합합니다.</li>
+      <li><strong>중수 (13×13):</strong> 9×9보다 넓어 기본적인 집 짓기와 세력 싸움을 익히기 좋습니다.</li>
+      <li><strong>고수 (19×19):</strong> 정식 바둑판 크기로 포석, 행마, 중반 전투와 끝내기까지 폭넓게 즐길 수 있습니다.</li>
+    </ul>
+
+    <h3>기본 규칙과 진행 방법</h3>
+    <ul>
+      <li><strong>돌 따내기:</strong> 상·하·좌·우로 이어진 상대 돌 무리의 빈 교차점(활로)을 모두 막으면 해당 돌들을 따낼 수 있습니다.</li>
+      <li><strong>착수 제한(자충수):</strong> 상대 돌을 따내지 못하면서 내 돌의 활로가 0이 되는 자리에는 둘 수 없습니다.</li>
+      <li><strong>한 수 쉬기(Pass) 및 기권:</strong> 둘 곳이 없거나 형세가 정리되었다고 판단되면 한 수 쉬기를 누를 수 있으며, 양쪽 모두 연속으로 쉬면 대국이 종료됩니다.</li>
+    </ul>
+
+    <h3>초보자 팁</h3>
+    <ul>
+      <li>처음에는 바둑판 중앙보다 <strong>귀(모서리)와 변</strong> 쪽부터 돌을 연결하며 넓혀 가는 것이 유리합니다.</li>
+      <li>내 돌 무리가 끊기지 않도록 이어 두는 습관을 들이면 초급 대국에서 훨씬 쉽게 풀립니다.</li>
+    </ul>
+  </section>
 
   <!-- 광고 표시 영역 1 (애드센스 승인 후 광고 코드 넣는 곳) -->
   <aside class="ad-banner">
