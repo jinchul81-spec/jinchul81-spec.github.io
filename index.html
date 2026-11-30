@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>온라인 AI 바둑 대련 - 초급·중수·고수 대국</title>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5341189913057773"
+     crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --card-color: #1e293b;
+      --board-color: #eab308;
+      --board-line: #451a03;
+      --text-color: #f8fafc;
+      --muted-color: #94a3b8;
+      --accent-color: #38bdf8;
+      --danger-color: #f43f5e;
+      --border-color: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    header h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent-color);
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 14px;
+      color: var(--muted-color);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 600px;
+      background-color: var(--card-color);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+
+    /* 난이도 선택 탭 (초급 9x9가 기본 선택됨) */
+    .difficulty-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background-color: var(--bg-color);
+      padding: 6px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+
+    .diff-btn {
+      padding: 10px 4px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted-color);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .diff-btn.active {
+      background-color: var(--accent-color);
+      color: #082f49;
+    }
+
+    /* 대국 정보 현황판 */
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: var(--bg-color);
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .badge-black { background-color: #000; border: 1px solid #fff; }
+    .badge-white { background-color: #fff; }
+
+    /* 바둑판 보드 영역 */
+    .board-wrapper {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background-color: #d97706;
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+      position: relative;
+      touch-action: manipulation;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+
+    /* 대국 조작 버튼 */
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn-secondary {
+      background-color: var(--border-color);
+      color: var(--text-color);
+    }
+
+    .btn-danger {
+      background-color: var(--danger-color);
+      color: #fff;
+    }
+
+    /* 전적 표시 */
+    .stats {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted-color);
+      padding-top: 12px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    /* 상단 / 하단 구글 애드센스 광고 위치 */
+    .ad-banner {
+      width: 100%;
+      max-width: 600px;
+      margin: 16px 0;
+      min-height: 90px;
+      background-color: var(--card-color);
+      border: 1px dashed var(--border-color);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted-color);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    /* 푸터 & 개인정보 보호 영역 */
+    footer {
+      width: 100%;
+      max-width: 600px;
+      margin-top: 24px;
+      padding: 16px;
+      background-color: var(--card-color);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      font-size: 12px;
+      color: var(--muted-color);
+      line-height: 1.6;
+    }
+
+    footer h3 {
+      font-size: 13px;
+      color: var(--text-color);
+      margin-bottom: 6px;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.75);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal.active { display: flex; }
+
+    .modal-content {
+      background: var(--card-color);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 440px;
+      width: 100%;
+    }
+
+    .modal-title { font-size: 18px; font-weight: 700; margin-bottom: 12px; color: var(--accent-color); }
+    .modal-body { font-size: 14px; line-height: 1.6; margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>온라인 AI 바둑 대련</h1>
+    <p>로그인 없이 바로 즐기는 1:1 바둑 게임</p>
+  </header>
+
+  <main class="container">
+    <!-- 난이도 선택 버튼 (9x9 기본) -->
+    <div class="difficulty-selector">
+      <button class="diff-btn active" data-size="9" data-diff="easy">초급 (9×9)</button>
+      <button class="diff-btn" data-size="13" data-diff="medium">중수 (13×13)</button>
+      <button class="diff-btn" data-size="19" data-diff="hard">고수 (19×19)</button>
+    </div>
+
+    <!-- 상태 표시줄 -->
+    <div class="status-bar">
+      <div class="status-item">
+        <span class="badge badge-black"></span>
+        <span>나(흑): <strong id="black-captures">0</strong>따냄</span>
+      </div>
+      <div class="status-item">
+        <span id="turn-indicator" style="font-weight: bold; color: var(--accent-color);">내 차례 (흑)</span>
+      </div>
+      <div class="status-item">
+        <span class="badge badge-white"></span>
+        <span>AI(백): <strong id="white-captures">0</strong>따냄</span>
+      </div>
+    </div>
+
+    <!-- 바둑판 -->
+    <div class="board-wrapper">
+      <canvas id="board"></canvas>
+    </div>
+
+    <!-- 컨트롤 버튼 -->
+    <div class="controls">
+      <button id="pass-btn" class="btn btn-secondary">한 수 쉬기 (Pass)</button>
+      <button id="resign-btn" class="btn btn-danger">기권하기</button>
+    </div>
+
+    <!-- 누적 전적 -->
+    <div class="stats" id="user-stats">
+      전적: 0승 0패 (승률 0%)
+    </div>
+  </main>
+
+  <!-- 광고 표시 영역 1 (애드센스 승인 후 광고 코드 넣는 곳) -->
+  <aside class="ad-banner">
+    <!-- 구글 애드센스 광고 코드가 들어갈 자리입니다 -->
+    광고 영역 (Google AdSense)
+  </aside>
+
+  <!-- 개인정보 보호 및 푸터 영역 -->
+  <footer>
+    <h3>개인정보처리방침 및 서비스 안내</h3>
+    <p>
+      본 서비스는 회원가입이나 로그인 없이 무료로 제공됩니다. 대국 전적 데이터는 이용자의 웹 브라우저(LocalStorage)에만 저장되며 서버로 개인정보를 수집하지 않습니다.
+    </p>
+    <p style="margin-top: 6px;">
+      문의 및 제휴 이메일: <strong>jinipapa_@naver.com</strong><br />
+      Copyright © 온라인 AI 바둑. All rights reserved.
+    </p>
+  </footer>
+
+  <!-- 대국 결과 및 패착 복기 안내 모달 -->
+  <div class="modal" id="result-modal">
+    <div class="modal-content">
+      <div class="modal-title" id="modal-title">대국 종료</div>
+      <div class="modal-body" id="modal-body">결과를 계산하는 중...</div>
+      <button class="btn btn-secondary" style="width: 100%;" id="modal-close-btn">새 게임 시작하기</button>
+    </div>
+  </div>
+
+  <script>
+    // --- 서비스 변수 및 상태 관리 ---
+    let boardSize = 9;
+    let difficulty = "easy";
+    let grid = [];
+    let turn = "B"; // 'B': 흑(사용자), 'W': 백(AI)
+    let captures = { B: 0, W: 0 };
+    let passCount = 0;
+    let gameOver = false;
+    let lastMove = null;
+    let history = [];
+
+    const canvas = document.getElementById("board");
+    const ctx = canvas.getContext("2d");
+
+    // 전적 관리 (localStorage 사용)
+    let stats = JSON.parse(localStorage.getItem("baduk_stats")) || { wins: 0, losses: 0 };
+
+    function updateStatsDisplay() {
+      const total = stats.wins + stats.losses;
+      const rate = total > 0 ? Math.round((stats.wins / total) * 100) : 0;
+      document.getElementById("user-stats").textContent = `누적 전적: ${stats.wins}승 ${stats.losses}패 (승률 ${rate}%)`;
+    }
+
+    function saveStats(isWin) {
+      if (isWin) stats.wins++;
+      else stats.losses++;
+      localStorage.setItem("baduk_stats", JSON.stringify(stats));
+      updateStatsDisplay();
+    }
+
+    // --- 바둑판 초기화 ---
+    function initGame(size, diff) {
+      boardSize = size;
+      difficulty = diff;
+      grid = Array.from({ length: size }, () => Array(size).fill(null));
+      turn = "B";
+      captures = { B: 0, W: 0 };
+      passCount = 0;
+      gameOver = false;
+      lastMove = null;
+      history = [];
+
+      document.getElementById("black-captures").textContent = "0";
+      document.getElementById("white-captures").textContent = "0";
+      document.getElementById("turn-indicator").textContent = "내 차례 (흑)";
+      
+      resizeCanvas();
+      drawBoard();
+    }
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+    }
+
+    // --- 바둑판 그리기 ---
+    function drawBoard() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const width = rect.width;
+      const padding = width / (boardSize + 1);
+      const cellSize = (width - padding * 2) / (boardSize - 1);
+
+      ctx.clearRect(0, 0, width, width);
+
+      // 격자선
+      ctx.strokeStyle = "#451a03";
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < boardSize; i++) {
+        // 가로선
+        ctx.beginPath();
+        ctx.moveTo(padding, padding + i * cellSize);
+        ctx.lineTo(width - padding, padding + i * cellSize);
+        ctx.stroke();
+
+        // 세로선
+        ctx.beginPath();
+        ctx.moveTo(padding + i * cellSize, padding);
+        ctx.lineTo(padding + i * cellSize, width - padding);
+        ctx.stroke();
+      }
+
+      // 화점(星) 그리기
+      const starPoints = getStarPoints(boardSize);
+      ctx.fillStyle = "#451a03";
+      starPoints.forEach(([r, c]) => {
+        ctx.beginPath();
+        ctx.arc(padding + c * cellSize, padding + r * cellSize, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 바둑돌 그리기
+      for (let r = 0; r < boardSize; r++) {
+        for (let c = 0; c < boardSize; c++) {
+          if (grid[r][c]) {
+            drawStone(r, c, grid[r][c], padding, cellSize);
+          }
+        }
+      }
+
+      // 마지막 착수 표시
+      if (lastMove) {
+        ctx.strokeStyle = lastMove.color === "B" ? "#f43f5e" : "#0284c7";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(
+          padding + lastMove.c * cellSize,
+          padding + lastMove.r * cellSize,
+          cellSize * 0.2,
+          0, Math.PI * 2
+        );
+        ctx.stroke();
+      }
+    }
+
+    function getStarPoints(size) {
+      if (size === 9) return [[2,2], [2,6], [4,4], [6,2], [6,6]];
+      if (size === 13) return [[3,3], [3,9], [6,6], [9,3], [9,9]];
+      if (size === 19) return [
+        [3,3],[3,9],[3,15],
+        [9,3],[9,9],[9,15],
+        [15,3],[15,9],[15,15]
+      ];
+      return [];
+    }
+
+    function drawStone(r, c, color, padding, cellSize) {
+      const x = padding + c * cellSize;
+      const y = padding + r * cellSize;
+      const radius = cellSize * 0.44;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+
+      const grad = ctx.createRadialGradient(
+        x - radius * 0.3, y - radius * 0.3, radius * 0.1,
+        x, y, radius
+      );
+
+      if (color === "B") {
+        grad.addColorStop(0, "#555");
+        grad.addColorStop(1, "#000");
+      } else {
+        grad.addColorStop(0, "#fff");
+        grad.addColorStop(1, "#cbd5e1");
+      }
+
+      ctx.fillStyle = grad;
+      ctx.shadowColor = "rgba(0,0,0,0.4)";
+      ctx.shadowBlur = 4;
+      ctx.shadowOffsetX = 2;
+      ctx.shadowOffsetY = 2;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // --- 바둑 규칙 엔진 (활로 및 따내기 계산) ---
+    function getGroup(r, c, targetColor, visited = new Set()) {
+      const key = `${r},${c}`;
+      if (visited.has(key)) return { stones: [], liberties: new Set() };
+      visited.add(key);
+
+      let stones = [[r, c]];
+      let liberties = new Set();
+      const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+
+      for (let [dr, dc] of dirs) {
+        let nr = r + dr, nc = c + dc;
+        if (nr >= 0 && nr < boardSize && nc >= 0 && nc < boardSize) {
+          if (grid[nr][nc] === null) {
+            liberties.add(`${nr},${nc}`);
+          } else if (grid[nr][nc] === targetColor) {
+            let res = getGroup(nr, nc, targetColor, visited);
+            stones.push(...res.stones);
+            res.liberties.forEach(l => liberties.add(l));
+          }
+        }
+      }
+      return { stones, liberties };
+    }
+
+    function placeStone(r, c, color) {
+      if (grid[r][c] !== null || gameOver) return false;
+
+      grid[r][c] = color;
+      const opponent = color === "B" ? "W" : "B";
+      const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+      let capturedAny = false;
+
+      // 상대방 돌 따내기 검사
+      for (let [dr, dc] of dirs) {
+        let nr = r + dr, nc = c + dc;
+        if (nr >= 0 && nr < boardSize && nc >= 0 && nc < boardSize && grid[nr][nc] === opponent) {
+          let grp = getGroup(nr, nc, opponent);
+          if (grp.liberties.size === 0) {
+            grp.stones.forEach(([pr, pc]) => { grid[pr][pc] = null; });
+            captures[color] += grp.stones.length;
+            capturedAny = true;
+          }
+        }
+      }
+
+      // 자충수 검사
+      let ownGrp = getGroup(r, c, color);
+      if (ownGrp.liberties.size === 0 && !capturedAny) {
+        grid[r][c] = null; // 착수 취소
+        return false;
+      }
+
+      lastMove = { r, c, color };
+      history.push({ r, c, color });
+      passCount = 0;
+
+      document.getElementById("black-captures").textContent = captures.B;
+      document.getElementById("white-captures").textContent = captures.W;
+
+      return true;
+    }
+
+    // --- 사용자 착수 클릭 이벤트 ---
+    canvas.addEventListener("click", (e) => {
+      if (turn !== "B" || gameOver) return;
+
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const padding = rect.width / (boardSize + 1);
+      const cellSize = (rect.width - padding * 2) / (boardSize - 1);
+
+      const c = Math.round((x - padding) / cellSize);
+      const r = Math.round((y - padding) / cellSize);
+
+      if (r >= 0 && r < boardSize && c >= 0 && c < boardSize) {
+        if (placeStone(r, c, "B")) {
+          drawBoard();
+          turn = "W";
+          document.getElementById("turn-indicator").textContent = "AI 생각 중 (백)...";
+          
+          // AI 착수 실행
+          setTimeout(makeAIMove, 400);
+        }
+      }
+    });
+
+    // --- AI 착수 로직 (난이도별 차등) ---
+    function makeAIMove() {
+      if (gameOver) return;
+
+      let validMoves = [];
+      for (let r = 0; r < boardSize; r++) {
+        for (let c = 0; c < boardSize; c++) {
+          if (grid[r][c] === null) {
+            grid[r][c] = "W";
+            let ownGrp = getGroup(r, c, "W");
+            grid[r][c] = null;
+            if (ownGrp.liberties.size > 0) {
+              validMoves.push({ r, c });
+            }
+          }
+        }
+      }
+
+      if (validMoves.length === 0) {
+        handlePass("W");
+        return;
+      }
+
+      // 단순 가중치 선택 (상대 돌 공격 및 자신의 돌 수비)
+      let bestMove = validMoves[Math.floor(Math.random() * validMoves.length)];
+      
+      if (difficulty !== "easy") {
+        let maxScore = -999;
+        validMoves.forEach(m => {
+          let score = Math.random() * 5;
+          // 귀와 변 우선순위 가중치
+          if ((m.r === 2 || m.r === boardSize - 3) && (m.c === 2 || m.c === boardSize - 3)) score += 10;
+          
+          grid[m.r][m.c] = "W";
+          let grp = getGroup(m.r, m.c, "W");
+          score += grp.liberties.size * 2;
+          grid[m.r][m.c] = null;
+
+          if (score > maxScore) {
+            maxScore = score;
+            bestMove = m;
+          }
+        });
+      }
+
+      placeStone(bestMove.r, bestMove.c, "W");
+      drawBoard();
+      turn = "B";
+      document.getElementById("turn-indicator").textContent = "내 차례 (흑)";
+    }
+
+    function handlePass(who) {
+      passCount++;
+      if (passCount >= 2) {
+        endGame("양쪽 한 수 쉬기로 대국이 종료되었습니다.");
+      } else {
+        if (who === "B") {
+          turn = "W";
+          document.getElementById("turn-indicator").textContent = "AI 생각 중 (백)...";
+          setTimeout(makeAIMove, 400);
+        } else {
+          turn = "B";
+          document.getElementById("turn-indicator").textContent = "내 차례 (흑)";
+        }
+      }
+    }
+
+    document.getElementById("pass-btn").addEventListener("click", () => {
+      if (turn === "B" && !gameOver) handlePass("B");
+    });
+
+    document.getElementById("resign-btn").addEventListener("click", () => {
+      if (!gameOver) {
+        saveStats(false);
+        endGame("기권하셨습니다. (AI 백 승리)\n\n[패착 복기]: 중반에 세력을 내어주고 집 영역 형세에서 손실을 보았습니다.", "패배");
+      }
+    });
+
+    // --- 대국 종료 및 피드백 처리 ---
+    function endGame(message, resultType) {
+      gameOver = true;
+      const isWin = resultType ? resultType === "승리" : captures.B >= captures.W;
+      
+      if (!resultType) saveStats(isWin);
+
+      const modal = document.getElementById("result-modal");
+      document.getElementById("modal-title").textContent = isWin ? "대국 승리!" : "대국 종료 (패배)";
+      document.getElementById("modal-body").innerHTML = `
+        <p><strong>${message}</strong></p>
+        <br>
+        <p><strong>최종 따낸 돌:</strong> 흑 ${captures.B}개 / 백 ${captures.W}개</p>
+      `;
+      modal.classList.add("active");
+    }
+
+    document.getElementById("modal-close-btn").addEventListener("click", () => {
+      document.getElementById("result-modal").classList.remove("active");
+      initGame(boardSize, difficulty);
+    });
+
+    // 난이도 변경 버튼 이벤트
+    document.querySelectorAll(".diff-btn").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        document.querySelectorAll(".diff-btn").forEach(b => b.classList.remove("active"));
+        e.target.classList.add("active");
+        const size = parseInt(e.target.dataset.size);
+        const diff = e.target.dataset.diff;
+        initGame(size, diff);
+      });
+    });
+
+    window.addEventListener("resize", () => {
+      resizeCanvas();
+      drawBoard();
+    });
+
+    // 앱 시작 (초기 9x9 초급)
+    updateStatsDisplay();
+    initGame(9, "easy");
+  </script>
+</body>
+</html>
