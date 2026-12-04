@@ -40,6 +40,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--org);outline-offset
 .ov h2{font:400 34px/1.1 "Black Han Sans",sans-serif;margin:0 0 8px}
 .ov p{margin:0 0 4px;font-size:16px}
 .big{font:400 72px/1 "Black Han Sans",sans-serif;color:var(--org)}
+.rank{font:400 24px/1.2 "Black Han Sans",sans-serif;color:#ffd54a;margin:6px 0 2px;text-wrap:balance}
+#oNext{font-size:14px;opacity:.85}
 .rec{color:#ffd54a;font:400 18px "Black Han Sans",sans-serif;min-height:24px}
 .row{display:flex;gap:8px;margin-top:14px;width:100%;max-width:330px}
 .btn{flex:1;min-height:52px;border-radius:14px;border:0;padding:0 14px;background:var(--panel);font:400 18px "Black Han Sans",sans-serif;display:flex;align-items:center;justify-content:center;text-decoration:none}
@@ -58,7 +60,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--org);outline-offset
 <div class="hud"><div id="score">0</div><div id="best"></div></div>
 <button id="mute" aria-label="Sound on or off">♪</button>
 <div class="ov on" id="start"><h2 id="sTitle"></h2><ul class="steps" id="sSteps"></ul><div class="row"><button class="btn go" id="play"></button></div></div>
-<div class="ov" id="over"><h2 id="oTitle"></h2><div class="big" id="oScore">0</div><p id="oBest"></p><div class="rec" id="oRec"></div>
+<div class="ov" id="over"><h2 id="oTitle"></h2><div class="big" id="oScore">0</div><p id="oBest"></p><div class="rank" id="oRank"></div><p id="oNext"></p><div class="rec" id="oRec"></div>
 <div class="row"><a class="btn" id="more" href="../zodiac-run/"></a><button class="btn go" id="retry"></button></div></div>
 </div></main>
 
@@ -76,10 +78,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--org);outline-offset
 <script>
 {
 const T={
-en:{name:'Tteokbokki Tower',tag:'Stack spicy rice cakes while you wait',start:'Start',h1:'Tap to drop the rice cake',h2:'Anything hanging off gets cut',h3:'Land 3 perfect drops in a row and it grows back',over:'Tower toppled!',best:'Best: {n}',rec:'New record!',retry:'Again',more:'More games',perfect:'Perfect!',m10:'Spicy!',m20:'Extra spicy!',m30:'Fire!',note:'Tteokbokki: chewy rice cakes in sweet and spicy red sauce, a favourite Korean street food.'},
-ja:{name:'トッポッキタワー',tag:'待ち時間に、辛いお餅を積み上げよう',start:'スタート',h1:'タップでお餅を落とす',h2:'はみ出た部分は切れて落ちる',h3:'3回連続ぴったりで少し大きく戻る',over:'タワーが崩れた！',best:'ベスト：{n}',rec:'新記録！',retry:'もう一回',more:'ほかのゲーム',perfect:'ぴったり！',m10:'辛い！',m20:'激辛！',m30:'火を噴く！',note:'トッポッキは甘辛いソースで煮たもちもちのお餅。韓国の定番屋台フードです。'},
-zh:{name:'炒年糕叠叠乐',tag:'排队时叠一叠辣炒年糕',start:'开始',h1:'点击放下年糕',h2:'超出的部分会被切掉',h3:'连续3次完美会再变长',over:'塔倒了！',best:'最高：{n}',rec:'新纪录！',retry:'再来',more:'更多游戏',perfect:'完美！',m10:'辣！',m20:'超辣！',m30:'喷火！',note:'辣炒年糕（떡볶이）是甜辣酱煮的软糯年糕，韩国最受欢迎的街头小吃。'},
-ko:{name:'떡볶이 쌓기',tag:'기다리는 동안 매콤한 떡 쌓기',start:'시작',h1:'톡 눌러서 떡을 떨어뜨려요',h2:'삐져나온 부분은 잘려 나가요',h3:'3번 연속 딱 맞추면 다시 길어져요',over:'와르르!',best:'최고 기록: {n}',rec:'신기록!',retry:'다시',more:'다른 게임',perfect:'딱!',m10:'매콤!',m20:'엄청 매워!',m30:'불맛!',note:'떡볶이는 달콤 매콤한 고추장 양념에 졸인 쫄깃한 떡으로, 한국의 대표 길거리 음식이에요.'}};
+en:{ranks:['Snack-bar part-timer','Snack-bar owner','Tteokbokki master','3rd-generation market legend','Legendary Tteokbokki Grandma'],next:'{n} more to the next rank',top:'Top rank reached!',name:'Tteokbokki Tower',tag:'Stack spicy rice cakes while you wait',start:'Start',h1:'Tap to drop the rice cake',h2:'Anything hanging off gets cut',h3:'Land 3 perfect drops in a row and it grows back',over:'Tower toppled!',best:'Best: {n}',rec:'New record!',retry:'Again',more:'More games',perfect:'Perfect!',m10:'Spicy!',m20:'Extra spicy!',m30:'Fire!',note:'Tteokbokki: chewy rice cakes in sweet and spicy red sauce, a favourite Korean street food.'},
+ja:{ranks:['屋台のバイト','屋台の店長','トッポッキ職人','市場の三代目名店','伝説のトッポッキおばあちゃん'],next:'次のランクまであと{n}段',top:'最高ランク達成！',name:'トッポッキタワー',tag:'待ち時間に、辛いお餅を積み上げよう',start:'スタート',h1:'タップでお餅を落とす',h2:'はみ出た部分は切れて落ちる',h3:'3回連続ぴったりで少し大きく戻る',over:'タワーが崩れた！',best:'ベスト：{n}',rec:'新記録！',retry:'もう一回',more:'ほかのゲーム',perfect:'ぴったり！',m10:'辛い！',m20:'激辛！',m30:'火を噴く！',note:'トッポッキは甘辛いソースで煮たもちもちのお餅。韓国の定番屋台フードです。'},
+zh:{ranks:['小吃店兼职生','小吃店老板','炒年糕匠人','市场三代老店','传说中的年糕奶奶'],next:'距离下一级还差{n}层',top:'已达最高等级！',name:'炒年糕叠叠乐',tag:'排队时叠一叠辣炒年糕',start:'开始',h1:'点击放下年糕',h2:'超出的部分会被切掉',h3:'连续3次完美会再变长',over:'塔倒了！',best:'最高：{n}',rec:'新纪录！',retry:'再来',more:'更多游戏',perfect:'完美！',m10:'辣！',m20:'超辣！',m30:'喷火！',note:'辣炒年糕（떡볶이）是甜辣酱煮的软糯年糕，韩国最受欢迎的街头小吃。'},
+ko:{ranks:['분식집 알바생','분식집 사장님','떡볶이 장인','시장 3대째 맛집','전설의 떡볶이 할머니'],next:'다음 등급까지 {n}층',top:'최고 등급 달성!',name:'떡볶이 쌓기',tag:'기다리는 동안 매콤한 떡 쌓기',start:'시작',h1:'톡 눌러서 떡을 떨어뜨려요',h2:'삐져나온 부분은 잘려 나가요',h3:'3번 연속 딱 맞추면 다시 길어져요',over:'와르르!',best:'최고 기록: {n}',rec:'신기록!',retry:'다시',more:'다른 게임',perfect:'딱!',m10:'매콤!',m20:'엄청 매워!',m30:'불맛!',note:'떡볶이는 달콤 매콤한 고추장 양념에 졸인 쫄깃한 떡으로, 한국의 대표 길거리 음식이에요.'}};
+const RK=[0,10,20,30,50],rankOf=s=>RK.reduce((a,t,i)=>s>=t?i:a,0);
 const LK=['en','ja','zh','ko'],$=id=>document.getElementById(id);
 let lang=(navigator.language||'en').slice(0,2);if(!LK.includes(lang))lang='en';
 let save={best:0,lang:null};
@@ -143,15 +146,16 @@ function drop(){
     if(combo>=3){const g=Math.min(10*U,W0-nw);nw+=g;nx-=g/2}}
   else{combo=0;const cutW=cur.w-ov,cutX=cur.x<top.x?cur.x:R;falling.push({x:cutX,y:yTop,w:cutW,type:cur.type,seed:cur.seed,vy:0,vx:(cur.x<top.x?-1:1)*40*U,r:0});snd(320,.07,'square',.05)}
   stack.push({x:nx,w:nw,type:cur.type,seed:cur.seed});score++;$('score').textContent=score;
-  const m={10:'m10',20:'m20',30:'m30'}[score];if(m){pops.push({t:tr(m),x:W/2,y:yTop-30*U,a:1,big:1});shake=.25;snd(880,.2,'triangle',.08)}
+  const ri=RK.indexOf(score);if(ri>0){pops.push({t:T[lang].ranks[ri],x:W/2,y:yTop-30*U,a:1.4,big:1});shake=.25;snd(880,.2,'triangle',.08);setTimeout(()=>snd(1175,.25,'triangle',.08),140)}
   camT=Math.max(0,stack.length*PH-H*.42);spawn();
 }
 function over(){
   st='over';shake=.35;snd(180,.3,'sawtooth',.06);setTimeout(()=>snd(120,.4,'sawtooth',.06),180);
   if(score>save.best){save.best=score;newRec=score>0;store()}
-  setTimeout(()=>{$('oTitle').textContent=tr('over');$('oScore').textContent=score;$('oBest').textContent=tr('best',{n:save.best});$('oRec').textContent=newRec?tr('rec'):'';$('over').classList.add('on')},900);
+  setTimeout(()=>{showRank();$('oTitle').textContent=tr('over');$('oScore').textContent=score;$('oBest').textContent=tr('best',{n:save.best});$('oRec').textContent=newRec?tr('rec'):'';$('over').classList.add('on')},900);
   $('best').textContent=tr('best',{n:save.best});
 }
+function showRank(){const i=rankOf(score);$('oRank').textContent=T[lang].ranks[i];$('oNext').textContent=i<RK.length-1?tr('next',{n:RK[i+1]-score}):tr('top')}
 function begin(){reset();st='play';$('start').classList.remove('on');$('over').classList.remove('on');snd(520,.1,'triangle',.06)}
 
 let last=performance.now();
@@ -185,7 +189,7 @@ function ui(){
   $('best').textContent=save.best?tr('best',{n:save.best}):'';
   $('how').innerHTML=[['TAP','h1'],['CUT','h2'],['×3','h3']].map(([h,k])=>`<div><b>${h}</b><p>${tr(k)}</p></div>`).join('');
   $('note').textContent=tr('note');
-  if(st==='over'){$('oTitle').textContent=tr('over');$('oBest').textContent=tr('best',{n:save.best});$('oRec').textContent=newRec?tr('rec'):''}
+  if(st==='over'){showRank();$('oTitle').textContent=tr('over');$('oBest').textContent=tr('best',{n:save.best});$('oRec').textContent=newRec?tr('rec'):''}
 }
 $('langs').onclick=e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.l;save.lang=lang;store();ui()};
 $('play').onclick=begin;$('retry').onclick=begin;
