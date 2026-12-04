@@ -110,6 +110,21 @@
       gap: 6px;
     }
 
+    .status-item span { white-space: nowrap; }
+
+    /* 휴대폰 화면 맞춤 */
+    @media (max-width: 480px) {
+      body { padding: 10px; }
+      header { margin-bottom: 10px; }
+      header h1 { font-size: 21px; }
+      .container { padding: 12px; }
+      .difficulty-selector { margin-bottom: 10px; }
+      .diff-btn { font-size: 13px; }
+      .status-bar { padding: 10px; gap: 6px; font-size: 13px; margin-bottom: 10px; }
+      .status-item { gap: 4px; }
+      .board-wrapper { padding: 6px; }
+    }
+
     .badge {
       width: 12px;
       height: 12px;
@@ -429,16 +444,16 @@
     }
 
     function resizeCanvas() {
-      const rect = canvas.parentElement.getBoundingClientRect();
+      const rect = canvas.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
       canvas.width = rect.width * dpr;
       canvas.height = rect.height * dpr;
-      ctx.scale(dpr, dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
     // --- 바둑판 그리기 ---
     function drawBoard() {
-      const rect = canvas.parentElement.getBoundingClientRect();
+      const rect = canvas.getBoundingClientRect();
       const width = rect.width;
       const padding = width / (boardSize + 1);
       const cellSize = (width - padding * 2) / (boardSize - 1);
@@ -604,7 +619,7 @@
     canvas.addEventListener("click", (e) => {
       if (turn !== "B" || gameOver) return;
 
-      const rect = canvas.parentElement.getBoundingClientRect();
+      const rect = canvas.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
       const padding = rect.width / (boardSize + 1);
