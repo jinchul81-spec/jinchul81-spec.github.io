@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yut Mini</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm Lunar New Year family game, quick and cheerful
+   IDEA: a yutnori cloth (mal-pan) spread on a hanok floor
+   PICTURE: the 29-station yut board with tiger and dokkaebi pieces, four wooden sticks below
+   COLOUR+TYPE: ondol-floor brown, hanji cream board, saekdong red/blue/yellow; Black Han Sans + Gowun Dodum
+   LAYOUT: brand and language row, the 9:16 game, three short how-to cards */
+:root{color-scheme:dark;--bg:#2a1a12;--ink:#fbf2e2;--hanji:#f6ead0;--red:#d7261e;--blue:#2c5fb3;--yel:#f2c14e;--panel:#432a1d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+button,a{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:14px max(4vw,14px) 12px;max-width:760px;margin:auto}
+.brand{font:400 clamp(26px,6.5vw,40px)/1.05 "Black Han Sans",sans-serif;margin:0;white-space:nowrap}
+.brand span{color:var(--yel)}
+.tag{margin:4px 0 0;opacity:.8;font-size:14px}
+.langs{display:flex;flex-wrap:wrap;gap:6px}
+.langs button{white-space:nowrap;min-height:40px;padding:0 12px;border-radius:20px;border:1px solid #ffffff33;background:transparent;font-size:14px}
+.langs button[aria-pressed=true]{background:var(--yel);color:#2a1f05;border-color:var(--yel)}
+</style>
+<header class="top"><div><h1 class="brand">윷놀이 <span>MINI</span></h1><p class="tag" id="tag"></p></div><nav class="langs" id="langs" aria-label="Language"></nav></header>
+
+<style>
+.cab{display:flex;justify-content:center;padding:6px 12px 0}
+#stage{position:relative;width:min(100%,calc(80vh*9/16),460px);aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:repeating-linear-gradient(90deg,#6b4428 0 46px,#5f3c23 46px 48px);box-shadow:0 0 0 3px var(--yel),0 0 0 7px var(--red),0 18px 50px #000a;display:flex;flex-direction:column;padding:10px;gap:6px;user-select:none;-webkit-user-select:none}
+.hud{display:flex;gap:8px;align-items:center}
+#turn{flex:1;background:#0007;border-radius:14px;padding:6px 12px;font:17px "Black Han Sans",sans-serif;text-align:center}
+#turn.me{box-shadow:inset 0 0 0 2px #f08a24}#turn.ai{box-shadow:inset 0 0 0 2px #5b8fe0}
+#mute{border:0;background:#0007;border-radius:50%;width:44px;height:44px;font-size:18px;flex:none}
+.tray{display:flex;align-items:center;gap:6px;background:#0005;border-radius:12px;padding:4px 10px;font-size:14px;min-height:40px}
+.tray .lb{font:400 15px "Black Han Sans",sans-serif;margin-inline-end:4px}
+.tray .gap{flex:1}
+.tray button{border:0;background:none;padding:0;width:34px;height:34px;border-radius:50%}
+.tray button.can{animation:glow 1s infinite;box-shadow:0 0 0 3px var(--yel)}
+@keyframes glow{50%{box-shadow:0 0 0 6px #f2c14e66}}
+.tray svg{width:30px;height:30px;display:block;margin:auto}
+.tray .fin{opacity:.95}.tray .ghost{opacity:.25}
+.board{flex:1;min-height:0;display:flex;justify-content:center;align-items:center}
+.board svg{height:100%;max-width:100%;aspect-ratio:1;display:block}
+.tk{cursor:default}.tk.can{cursor:pointer}
+.tk.can .ring{stroke:var(--yel);stroke-width:2.2;animation:blink 1s infinite}
+@keyframes blink{50%{stroke-opacity:.2}}
+.dest{fill:none;stroke:#f2c14e;stroke-width:1.6;stroke-dasharray:2 2}
+.play{display:flex;align-items:center;gap:10px;background:#0006;border-radius:14px;padding:8px 10px}
+.sticks{display:flex;gap:5px;flex:none}
+.sticks svg{width:16px;height:64px;display:block;transition:transform .2s}
+.sticks.roll svg{animation:roll .5s ease-out}
+.sticks.roll svg:nth-child(2){animation-delay:.05s}.sticks.roll svg:nth-child(3){animation-delay:.1s}.sticks.roll svg:nth-child(4){animation-delay:.15s}
+@keyframes roll{0%{transform:translateY(0) rotate(0)}40%{transform:translateY(-26px) rotate(200deg)}100%{transform:translateY(0) rotate(360deg)}}
+#res{flex:1;text-align:center;line-height:1.15}
+#res b{display:block;font:400 26px "Black Han Sans",sans-serif;color:var(--yel)}
+#res span{font-size:14px;opacity:.9}
+#throw{min-height:54px;border:0;border-radius:14px;background:var(--red);box-shadow:0 4px 0 #7c1410;font:400 22px "Black Han Sans",sans-serif}
+#throw:disabled{background:#5a4033;box-shadow:none;opacity:.7;cursor:default}
+.ov{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px 18px;background:#2a1a12f0}
+.ov.on{display:flex}
+.ov h2{font:400 36px/1.1 "Black Han Sans",sans-serif;margin:0 0 10px}
+.steps{list-style:none;padding:0;margin:0;font-size:15px}.steps li{margin:4px 0}
+.legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0 0;width:100%;max-width:330px;font-size:13px}
+.legend div{background:#ffffff12;border-radius:10px;padding:6px 4px;line-height:1.2}
+.legend b{display:block;font:400 18px "Black Han Sans",sans-serif;color:var(--yel)}
+.row{display:flex;gap:8px;margin-top:16px;width:100%;max-width:330px}
+.btn{flex:1;min-height:52px;border-radius:14px;border:0;padding:0 14px;background:var(--panel);font:400 18px "Black Han Sans",sans-serif;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.go{background:var(--red);box-shadow:0 4px 0 #7c1410;font-size:21px}
+.score{font-size:16px;opacity:.9}
+@media (max-width:600px),(pointer:coarse) and (max-height:600px){
+  .top{flex-wrap:nowrap;padding:6px 10px;gap:8px;height:52px}
+  .brand{font-size:22px}.tag{display:none}
+  .langs{flex-wrap:nowrap;gap:4px}.langs button{min-height:36px;padding:0 8px;font-size:13px}
+  .cab{padding:0 4px}
+  #stage{width:100%;aspect-ratio:auto;height:calc(100vh - 58px);height:calc(100dvh - 58px);border-radius:14px;box-shadow:0 0 0 2px var(--yel),0 0 0 4px var(--red);padding:8px}
+}
+</style>
+<main class="cab"><div id="stage">
+<div class="hud"><div id="turn"></div><button id="mute" aria-label="Sound on or off">♪</button></div>
+<div class="tray" id="trayAi"></div>
+<div class="board" id="board"></div>
+<div class="tray" id="trayMe"></div>
+<div class="play"><div class="sticks" id="sticks"></div><div id="res" aria-live="polite"></div></div>
+<button id="throw"></button>
+<div class="ov on" id="start"><h2 id="sTitle"></h2><ul class="steps" id="sSteps"></ul><div class="legend" id="legend"></div><div class="row"><button class="btn go" id="play"></button></div></div>
+<div class="ov" id="over"><h2 id="oTitle"></h2><p class="score" id="oScore"></p><div class="row"><a class="btn" id="more" href="../kfood-match/"></a><button class="btn go" id="retry"></button></div></div>
+</div></main>
+
+<style>
+.how{max-width:760px;margin:auto;padding:26px max(4vw,14px) 18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.how div{background:var(--panel);border-radius:16px;padding:14px 16px}
+.how b{display:block;font:400 22px "Black Han Sans",sans-serif;color:var(--yel)}
+.how p{margin:4px 0 0}
+@media(max-width:600px){.how{grid-template-columns:1fr}}
+.note{text-align:center;opacity:.7;font-size:13px;margin:0;padding:0 16px 30px;max-width:760px;margin-inline:auto}
+</style>
+<section class="how" id="how"></section>
+<p class="note" id="note"></p>
+
+<script>
+{
+const T={
+en:{name:'Yut Mini',tag:'Korea’s Lunar New Year board game in two minutes',start:'Start',h1:'Throw the four yut sticks and move',h2:'Yut or Mo, or catching a piece, means throw again',h3:'Land on a corner to take the shortcut',throw:'Throw',you:'Your turn',ai:'Dokkaebi’s turn',me:'You',foe:'Dokkaebi',pick:'Tap a glowing piece',again:'Throw again!',capture:'Caught! Throw again',noMove:'Nothing can move back',win:'You win!',lose:'Dokkaebi wins!',retry:'Again',more:'More games',wins:'Wins {w} · Losses {l}',r:['Back-do','Do','Gae','Geol','Yut','Mo'],an:['back 1','pig','dog','sheep','cow','horse'],note:'Yutnori is played at Lunar New Year. Do, Gae, Geol, Yut and Mo are said to come from the pig, dog, sheep, cow and horse.'},
+ja:{name:'ミニユンノリ',tag:'韓国のお正月ゲームを2分で',start:'スタート',h1:'4本のユッを投げてコマを進める',h2:'ユッ・モ、またはコマを捕まえたらもう一回',h3:'角に止まると近道できる',throw:'投げる',you:'あなたの番',ai:'トッケビの番',me:'あなた',foe:'トッケビ',pick:'光っているコマをタップ',again:'もう一回！',capture:'捕まえた！もう一回',noMove:'戻せるコマがない',win:'勝ち！',lose:'トッケビの勝ち！',retry:'もう一回',more:'ほかのゲーム',wins:'{w}勝 {l}敗',r:['ペクト','ト','ケ','コル','ユッ','モ'],an:['1つ戻る','ブタ','イヌ','ヒツジ','ウシ','ウマ'],note:'ユンノリはお正月の遊び。ト・ケ・コル・ユッ・モはブタ・イヌ・ヒツジ・ウシ・ウマが由来といわれます。'},
+zh:{name:'迷你掷柶',tag:'两分钟玩韩国春节棋',start:'开始',h1:'掷出四根柶棍，移动棋子',h2:'掷出“柶”“模”或吃子，可再掷一次',h3:'停在角上可以走近路',throw:'掷',you:'轮到你',ai:'鬼怪回合',me:'你',foe:'鬼怪',pick:'点击发光的棋子',again:'再掷一次！',capture:'抓到了！再掷一次',noMove:'没有可后退的棋子',win:'你赢了！',lose:'鬼怪赢了！',retry:'再来',more:'更多游戏',wins:'{w}胜 {l}负',r:['退一','도','개','걸','윷','모'],an:['后退1','猪','狗','羊','牛','马'],note:'掷柶（윷놀이）是韩国春节游戏，据说五种结果分别来自猪、狗、羊、牛、马。'},
+ko:{name:'윷놀이 미니',tag:'2분이면 끝나는 설날 윷놀이',start:'시작',h1:'윷가락 네 개를 던져 말을 옮겨요',h2:'윷·모가 나오거나 말을 잡으면 한 번 더',h3:'모서리에 멈추면 지름길로 가요',throw:'던지기',you:'내 차례',ai:'도깨비 차례',me:'나',foe:'도깨비',pick:'반짝이는 말을 눌러요',again:'한 번 더!',capture:'잡았다! 한 번 더',noMove:'뒤로 갈 말이 없어요',win:'이겼다!',lose:'도깨비가 이겼어요!',retry:'다시',more:'다른 게임',wins:'{w}승 {l}패',r:['빽도','도','개','걸','윷','모'],an:['한 칸 뒤로','돼지','개','양','소','말'],note:'윷놀이는 설날에 하는 놀이예요. 도·개·걸·윷·모는 돼지·개·양·소·말에서 왔다고 해요.'}};
+const LK=['en','ja','zh','ko'],$=id=>document.getElementById(id);
+let lang=(navigator.language||'en').slice(0,2);if(!LK.includes(lang))lang='en';
+let save={w:0,l:0,lang:null};
+try{const v=JSON.parse(localStorage.getItem('yutmini1'));if(v)save=Object.assign(save,v)}catch(e){}
+if(LK.includes(save.lang))lang=save.lang;
+const store=()=>{try{localStorage.setItem('yutmini1',JSON.stringify(save))}catch(e){}};
+const tr=(k,o={})=>T[lang][k].replace(/\{(\w)\}/g,(_,x)=>o[x]);
+const rName=v=>T[lang].r[v<0?0:v];
+
+let AC=null,mute=false;
+function snd(f,t=.09,type='square',v=.05){if(mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+t);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+t)}catch(e){}}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- board graph ---------- */
+const N={},O=k=>'O'+k;
+for(let k=0;k<20;k++){let x,y;if(k<=5){x=90;y=90-16*k}else if(k<=10){x=90-16*(k-5);y=10}else if(k<=15){x=10;y=10+16*(k-10)}else{x=10+16*(k-15);y=90}N[O(k)]=[x,y]}
+const lp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+['A1','A2',,'A3','A4'].forEach((k,i)=>{if(k)N[k]=lp(N.O5,N.O15,(i+1)/6)});
+['B1','B2',,'B3','B4'].forEach((k,i)=>{if(k)N[k]=lp(N.O10,N.O0,(i+1)/6)});N.C=[50,50];
+const outerFrom=k=>{const r=[];for(let i=k+1;i<20;i++)r.push(O(i));r.push('FIN');return r};
+const tailA=['A3','A4','O15','O16','O17','O18','O19','FIN'],tailB=['B3','B4','FIN'];
+function route(n){
+  if(n==null)return outerFrom(0);
+  const m={O0:['FIN'],O5:['A1','A2','C',...tailA],O10:['B1','B2','C',...tailB],C:tailB,A1:['A2','C',...tailA],A2:['C',...tailA],A3:tailA.slice(1),A4:tailA.slice(2),B1:['B2','C',...tailB],B2:['C',...tailB],B3:tailB.slice(1),B4:['FIN']};
+  return m[n]||outerFrom(+n.slice(1));
+}
+const backOf={A1:'O5',A2:'A1',A3:'C',A4:'A3',B1:'O10',B2:'B1',B3:'C',B4:'B3',C:'A2'};
+function back(p){if(p.prev)return p.prev;if(backOf[p.n])return backOf[p.n];const k=+p.n.slice(1);return O(k===0?19:k-1)}
+
+/* ---------- drawing ---------- */
+const tiger=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#f08a24" stroke="#5a2c06" stroke-width="${r*.12}"/><path d="M${x-r*.55} ${y-r*.35}l${r*.3} ${r*.12}M${x+r*.55} ${y-r*.35}l${-r*.3} ${r*.12}M${x} ${y-r*.8}v${r*.35}" stroke="#2a1a10" stroke-width="${r*.16}" stroke-linecap="round"/><circle cx="${x-r*.3}" cy="${y+r*.05}" r="${r*.11}" fill="#2a1a10"/><circle cx="${x+r*.3}" cy="${y+r*.05}" r="${r*.11}" fill="#2a1a10"/><ellipse cx="${x}" cy="${y+r*.45}" rx="${r*.3}" ry="${r*.2}" fill="#fff3e0"/>`;
+const goblin=(x,y,r)=>`<path d="M${x-r*.22} ${y-r*.75}L${x} ${y-r*1.35}L${x+r*.22} ${y-r*.75}Z" fill="#f2c14e"/><circle cx="${x}" cy="${y}" r="${r}" fill="#2c5fb3" stroke="#0f2550" stroke-width="${r*.12}"/><circle cx="${x-r*.32}" cy="${y-r*.05}" r="${r*.24}" fill="#fff"/><circle cx="${x+r*.32}" cy="${y-r*.05}" r="${r*.24}" fill="#fff"/><circle cx="${x-r*.3}" cy="${y}" r="${r*.11}" fill="#111"/><circle cx="${x+r*.3}" cy="${y}" r="${r*.11}" fill="#111"/><path d="M${x-r*.35} ${y+r*.45}h${r*.7}" stroke="#fff" stroke-width="${r*.16}" stroke-dasharray="${r*.12} ${r*.08}"/>`;
+const tok=(s,x,y,r)=>s?goblin(x,y,r):tiger(x,y,r);
+function boardBase(){
+  let s=`<rect x="1" y="1" width="98" height="98" rx="5" fill="#f6ead0" stroke="#b8874c" stroke-width="1.2"/><rect x="10" y="10" width="80" height="80" fill="none" stroke="#7a4a2a" stroke-width=".9"/><path d="M10 10L90 90M90 10L10 90" stroke="#7a4a2a" stroke-width=".9"/>`;
+  for(const k in N){const [x,y]=N[k],big=['O0','O5','O10','O15','C'].includes(k);s+=`<circle cx="${x}" cy="${y}" r="${big?5.4:3.6}" fill="${big?'#e7cfa0':'#fbf3e0'}" stroke="#7a4a2a" stroke-width=".8"/>${big?`<circle cx="${x}" cy="${y}" r="3.6" fill="none" stroke="#7a4a2a" stroke-width=".5"/>`:''}`}
+  s+=`<text x="90" y="98.4" font-size="3.4" text-anchor="middle" fill="#7a4a2a">START</text>`;
+  return s;
+}
+const stick=(flat,marked)=>`<svg viewBox="0 0 16 64">${flat?`<rect x="1" y="1" width="14" height="62" rx="6" fill="#f3d9a4" stroke="#8a5a2b"/><path d="M4 14l8 8M12 14l-8 8M4 30l8 8M12 30l-8 8M4 46l8 8M12 46l-8 8" stroke="#8a5a2b" stroke-width="1.4"/>${marked?'<circle cx="8" cy="7" r="2.6" fill="#d7261e"/>':''}`:`<rect x="1" y="1" width="14" height="62" rx="7" fill="#a86b32" stroke="#5a3415"/><rect x="4" y="4" width="3" height="56" rx="1.5" fill="#c58b4a"/>`}</svg>`;
+
+/* ---------- game state ---------- */
+let P=[],turn=0,queue=[],throws=1,phase='idle',msg='',lastRes=null,flats=[true,false,true,false],busy=false,opts=[];
+function newGame(){P=[0,0,1,1].map(s=>({s,n:null,prev:null}));turn=0;queue=[];throws=1;phase='throw';lastRes=null;msg='';render();step()}
+const onBoard=s=>P.filter(p=>p.s===s&&p.n&&p.n!=='FIN');
+function options(s,v){
+  const res=[],seen=new Set();
+  for(const p of onBoard(s)){if(seen.has(p.n))continue;seen.add(p.n);const grp=P.filter(q=>q.s===s&&q.n===p.n);
+    if(v<0){res.push({from:p.n,grp,path:[back(p)]})}else{const r=route(p.n);res.push({from:p.n,grp,path:r.slice(0,Math.min(v,r.length))})}}
+  const home=P.find(p=>p.s===s&&p.n===null);
+  if(home&&v>0)res.push({from:null,grp:[home],path:route(null).slice(0,v)});
+  return res;
+}
+function throwSticks(){
+  flats=[0,1,2,3].map(()=>Math.random()<.55);const c=flats.filter(Boolean).length;
+  return c===0?5:c===1?(flats[0]?-1:1):c;
+}
+async function doThrow(){
+  if(phase!=='throw'||busy)return;busy=true;throws--;
+  const st=$('sticks');st.classList.remove('roll');void st.offsetWidth;st.classList.add('roll');snd(300,.05,'square',.04);setTimeout(()=>snd(380,.05,'square',.04),120);
+  const v=throwSticks();await wait(420);lastRes=v;queue.push(v);
+  if(v>=4){throws++;msg=tr('again');snd(880,.15,'triangle',.08)}else{msg='';snd(560,.08,'triangle',.06)}
+  phase=throws>0?'throw':'move';busy=false;render();step();
+}
+async function doMove(o){
+  if(busy)return;busy=true;opts=[];const v=queue.shift();
+  for(const n of o.path){o.grp.forEach(p=>p.n=n);render();snd(500+Math.random()*80,.04,'triangle',.04);await wait(170)}
+  const dest=o.path[o.path.length-1],prev=o.path.length>1?o.path[o.path.length-2]:o.from;
+  o.grp.forEach(p=>{p.prev=v<0?null:prev});
+  if(dest!=='FIN'){const hit=P.filter(p=>p.s!==turn&&p.n===dest);if(hit.length){hit.forEach(p=>{p.n=null;p.prev=null});throws++;msg=tr('capture');snd(220,.12,'sawtooth',.06);setTimeout(()=>snd(660,.15,'triangle',.08),120)}}
+  else{snd(990,.15,'triangle',.08)}
+  busy=false;
+  if(P.filter(p=>p.s===turn&&p.n==='FIN').length===2){end(turn===0);return}
+  next();
+}
+function next(){
+  if(queue.length)phase='move';else if(throws>0)phase='throw';else{turn^=1;throws=1;phase='throw';msg=''}
+  render();step();
+}
+function step(){
+  if(phase==='move'){
+    const v=queue[0];opts=options(turn,v);
+    if(!opts.length){queue.shift();msg=v<0?tr('noMove'):msg;render();setTimeout(next,700);return}
+    if(turn===1){setTimeout(()=>doMove(aiPick(opts)),650);return}
+    if(opts.length===1){setTimeout(()=>doMove(opts[0]),450);return}
+    render();return;
+  }
+  if(phase==='throw'&&turn===1)setTimeout(doThrow,750);
+}
+function aiPick(os){
+  let best=null,bs=-1e9;
+  for(const o of os){const d=o.path[o.path.length-1];let s=Math.random()*4;
+    if(d==='FIN')s+=60*o.grp.length;else{s+=30-route(d).length;if(P.some(p=>p.s===0&&p.n===d))s+=100;if(P.some(p=>p.s===1&&p.n===d))s+=6;
+      if(P.some(p=>p.s===0&&p.n&&p.n!=='FIN'&&route(p.n).slice(0,5).includes(d)))s-=8}
+    if(o.from===null)s+=4;if(s>bs){bs=s;best=o}}
+  return best;
+}
+function end(win){phase='over';if(win)save.w++;else save.l++;store();
+  snd(win?523:200,.15,'triangle',.08);setTimeout(()=>snd(win?784:150,.3,'triangle',.08),160);
+  setTimeout(()=>{$('oTitle').textContent=tr(win?'win':'lose');$('oScore').textContent=tr('wins',{w:save.w,l:save.l});$('over').classList.add('on')},500);render()}
+
+/* ---------- render ---------- */
+const base=boardBase();
+function render(){
+  const myTurn=turn===0&&phase!=='over',canPick=myTurn&&phase==='move'&&opts.length>1&&!busy;
+  const t=$('turn');t.className=turn===0?'me':'ai';t.textContent=phase==='over'?'':canPick?tr('pick'):tr(turn===0?'you':'ai');
+  let s=base;
+  if(canPick)for(const o of opts){const d=o.path[o.path.length-1];if(d!=='FIN'){const [x,y]=N[d];s+=`<circle class="dest" cx="${x}" cy="${y}" r="6.5"/>`}}
+  const groups={};for(const p of P){if(p.n&&p.n!=='FIN'){const k=p.s+'|'+p.n;(groups[k]=groups[k]||[]).push(p)}}
+  for(const k in groups){const [sd,n]=k.split('|'),g=groups[k],[x,y]=N[n],can=canPick&&+sd===0&&opts.some(o=>o.from===n);
+    s+=`<g class="tk${can?' can':''}" data-n="${n}">${can?`<circle class="ring" cx="${x}" cy="${y}" r="7.4" fill="none"/>`:''}${tok(+sd,x,y,5)}${g.length>1?`<circle cx="${x+4.6}" cy="${y-4.6}" r="2.8" fill="#d7261e" stroke="#fff" stroke-width=".6"/><text x="${x+4.6}" y="${y-3.5}" font-size="3.4" text-anchor="middle" fill="#fff" font-weight="700">${g.length}</text>`:''}</g>`}
+  $('board').innerHTML=`<svg viewBox="0 0 100 100" role="img" aria-label="Yut board">${s}</svg>`;
+  const tray=(sd,el)=>{const home=P.filter(p=>p.s===sd&&p.n===null).length,fin=P.filter(p=>p.s===sd&&p.n==='FIN').length,canHome=sd===0&&canPick&&opts.some(o=>o.from===null);
+    let h=`<span class="lb">${tr(sd?'foe':'me')}</span>`;
+    for(let i=0;i<home;i++)h+=`<button ${i===0&&canHome?'class="can" data-home="1"':'tabindex="-1"'} aria-label="${tr(sd?'foe':'me')}"><svg viewBox="-7 -9 14 16">${tok(sd,0,0,5.5)}</svg></button>`;
+    h+='<span class="gap"></span>';for(let i=0;i<2;i++)h+=`<svg class="${i<fin?'fin':'ghost'}" viewBox="-7 -9 14 16">${tok(sd,0,0,5.5)}</svg>`;
+    el.innerHTML=h};
+  tray(1,$('trayAi'));tray(0,$('trayMe'));
+  $('sticks').innerHTML=flats.map((f,i)=>stick(f,i===0)).join('');
+  const sv=phase==='move'&&queue.length?queue[0]:lastRes,rest=phase==='move'?queue.slice(1):queue;
+  $('res').innerHTML=sv==null?`<span>${tr('h1')}</span>`:`<b>${rName(sv)} ${sv<0?'−1':'+'+sv}</b><span>${msg||T[lang].an[sv<0?0:sv]}${rest.length?' · '+rest.map(v=>rName(v)).join(' + '):''}</span>`;
+  const b=$('throw');b.textContent=tr('throw');b.disabled=!(myTurn&&phase==='throw'&&!busy);
+}
+$('board').addEventListener('click',e=>{const g=e.target.closest('.tk.can');if(!g)return;const o=opts.find(o=>o.from===g.dataset.n);if(o)doMove(o)});
+$('trayMe').addEventListener('click',e=>{const b=e.target.closest('[data-home]');if(!b)return;const o=opts.find(o=>o.from===null);if(o)doMove(o)});
+$('throw').onclick=doThrow;
+
+function ui(){
+  document.documentElement.lang=lang==='zh'?'zh-CN':lang;document.title=T[lang].name;
+  $('tag').textContent=tr('tag');
+  $('langs').innerHTML=[['en','EN'],['ja','日本語'],['zh','中文'],['ko','한국어']].map(([k,l])=>`<button data-l="${k}" aria-pressed="${k===lang}">${l}</button>`).join('');
+  $('sTitle').textContent=tr('name');$('sSteps').innerHTML=['h1','h2','h3'].map(k=>`<li>${tr(k)}</li>`).join('');
+  $('legend').innerHTML=[1,2,3,4,5,-1].map(v=>`<div><b>${rName(v)}</b>${v<0?'−1':'+'+v} · ${T[lang].an[v<0?0:v]}</div>`).join('');
+  $('play').textContent=tr('start');$('retry').textContent=tr('retry');$('more').textContent=tr('more');
+  $('how').innerHTML=[['윷','h1'],['+1','h2'],['↘','h3']].map(([h,k])=>`<div><b>${h}</b><p>${tr(k)}</p></div>`).join('');
+  $('note').textContent=tr('note');
+  if(phase==='over'&&$('over').classList.contains('on')){const w=P.filter(p=>p.s===0&&p.n==='FIN').length===2;$('oTitle').textContent=tr(w?'win':'lose');$('oScore').textContent=tr('wins',{w:save.w,l:save.l})}
+  render();
+}
+$('langs').onclick=e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.l;save.lang=lang;store();ui()};
+const begin=()=>{$('start').classList.remove('on');$('over').classList.remove('on');newGame();snd(440,.1,'triangle',.06)};
+$('play').onclick=begin;$('retry').onclick=begin;
+$('mute').onclick=()=>{mute=!mute;$('mute').style.opacity=mute?.4:1};
+P=[0,0,1,1].map(s=>({s,n:null,prev:null}));ui();
+}
+</script>
+</body></html>
