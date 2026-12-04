@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K-Food Match</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly food-tour, a little menu lesson in every match
+   IDEA: a Korean restaurant table set with small banchan dishes, cards as menu tiles
+   PICTURE: the 4x4 board of hand-drawn dishes
+   COLOUR+TYPE: jade green table, celadon card backs, gold trim, chilli red accent; Black Han Sans + Gowun Dodum
+   LAYOUT: brand and language row, the 9:16 board, three short how-to cards */
+:root{color-scheme:dark;--bg:#0f2b26;--ink:#f7f1e3;--jade:#1f6b5c;--gold:#f2c14e;--red:#d7261e;--panel:#18453c;--card:#fffaf0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+button,a{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:14px max(4vw,14px) 12px;max-width:760px;margin:auto}
+.brand{font:400 clamp(26px,6.5vw,40px)/1.05 "Black Han Sans",sans-serif;margin:0;white-space:nowrap}
+.brand span{color:var(--gold)}
+.tag{margin:4px 0 0;opacity:.8;font-size:14px}
+.langs{display:flex;flex-wrap:wrap;gap:6px}
+.langs button{white-space:nowrap;min-height:40px;padding:0 12px;border-radius:20px;border:1px solid #ffffff33;background:transparent;font-size:14px}
+.langs button[aria-pressed=true]{background:var(--gold);color:#2a1f05;border-color:var(--gold)}
+</style>
+<header class="top"><div><h1 class="brand">K-FOOD <span>MATCH</span></h1><p class="tag" id="tag"></p></div><nav class="langs" id="langs" aria-label="Language"></nav></header>
+
+<style>
+.cab{display:flex;justify-content:center;padding:6px 12px 0}
+#stage{position:relative;width:min(100%,calc(80vh*9/16),460px);aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#24574c,#123a33 60%,#0c2621);box-shadow:0 0 0 3px var(--gold),0 0 0 7px var(--red),0 18px 50px #000a;display:flex;flex-direction:column;padding:10px;gap:8px;user-select:none;-webkit-user-select:none}
+.hud{display:flex;gap:8px;align-items:center}
+.pill{background:#0006;border-radius:14px;padding:5px 12px;font:16px "Black Han Sans",sans-serif;white-space:nowrap}
+.pill small{font:13px "Gowun Dodum",sans-serif;opacity:.8;margin-inline-end:6px}
+.hud .sp{flex:1}
+#mute{border:0;background:#0006;border-radius:50%;width:44px;height:44px;font-size:18px}
+.grid{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:7px}
+.c{border:0;padding:0;background:none;perspective:700px;position:relative}
+.in{position:absolute;inset:0;transition:transform .35s;transform-style:preserve-3d}
+.c.f .in{transform:rotateY(180deg)}
+.fa{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.bk{background:repeating-linear-gradient(45deg,#2f8c79 0 6px,#2a7f6e 6px 12px);border:3px solid var(--gold);box-shadow:inset 0 0 0 3px #1f6b5c}
+.bk b{font:400 clamp(20px,7vw,30px) "Black Han Sans",sans-serif;color:var(--gold);text-shadow:0 2px 0 #0005}
+.fr{transform:rotateY(180deg);background:var(--card);color:#3a2a1a;border:3px solid #e7dcc4;padding:3px}
+.fr svg{width:100%;flex:1;min-height:0}
+.fr span{font-size:12px;line-height:1.1;font-weight:700;text-align:center;overflow:hidden;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.c.m .fr{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.c.m .fr{animation:pulse .5s}@keyframes pulse{50%{transform:rotateY(180deg) scale(1.08)}}
+#banner{min-height:74px;background:#0007;border-radius:14px;padding:8px 12px;display:flex;align-items:center;gap:10px}
+#banner svg{width:56px;height:56px;flex:none;background:var(--card);border-radius:10px}
+#banner .t{flex:1}
+#banner b{display:block;font:400 19px/1.15 "Black Han Sans",sans-serif;color:var(--gold)}
+#banner .ko{font:400 22px/1.2 "Black Han Sans",sans-serif}
+#banner .ro{font-size:13px;opacity:.8;margin-inline-start:6px}
+#banner p{margin:0;font-size:14px;opacity:.85}
+.ov{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px 16px;background:#0c2621f2;overflow:auto}
+.ov.on{display:flex}
+.ov h2{font:400 32px/1.1 "Black Han Sans",sans-serif;margin:0 0 8px}
+.steps{list-style:none;padding:0;margin:4px 0 0;font-size:15px}
+.steps li{margin:4px 0}
+.stat{display:flex;gap:18px;justify-content:center;font:400 30px "Black Han Sans",sans-serif;color:var(--gold)}
+.stat small{display:block;font:13px "Gowun Dodum",sans-serif;color:var(--ink);opacity:.8}
+.rec{color:#ffd54a;font:400 18px "Black Han Sans",sans-serif;min-height:24px}
+.learn{width:100%;max-width:360px;margin:10px 0 0;text-align:start}
+.learn h3{font-size:14px;margin:0 0 6px;opacity:.85;font-weight:400;text-align:center}
+.learn ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.learn li{display:flex;gap:6px;align-items:center;background:#ffffff10;border-radius:10px;padding:4px 6px;font-size:13px;line-height:1.15}
+.learn li svg{width:34px;height:34px;flex:none;background:var(--card);border-radius:8px}
+.learn li b{display:block;font:400 15px "Black Han Sans",sans-serif}
+.row{display:flex;gap:8px;margin-top:14px;width:100%;max-width:330px}
+.btn{flex:1;min-height:52px;border-radius:14px;border:0;padding:0 14px;background:var(--panel);font:400 18px "Black Han Sans",sans-serif;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.go{background:var(--red);box-shadow:0 4px 0 #7c1410;font-size:21px}
+@media (max-width:600px),(pointer:coarse) and (max-height:600px){
+  .top{flex-wrap:nowrap;padding:6px 10px;gap:8px;height:52px}
+  .brand{font-size:22px}.tag{display:none}
+  .langs{flex-wrap:nowrap;gap:4px}.langs button{min-height:36px;padding:0 8px;font-size:13px}
+  .cab{padding:0 4px}
+  #stage{width:100%;aspect-ratio:auto;height:calc(100vh - 58px);height:calc(100dvh - 58px);border-radius:14px;box-shadow:0 0 0 2px var(--gold),0 0 0 4px var(--red);padding:8px}
+}
+</style>
+<main class="cab"><div id="stage">
+<div class="hud"><span class="pill"><small id="lT"></small><span id="time">0.0</span></span><span class="pill"><small id="lM"></small><span id="moves">0</span></span><span class="sp"></span><button id="mute" aria-label="Sound on or off">♪</button></div>
+<div class="grid" id="grid"></div>
+<div id="banner" aria-live="polite"></div>
+<div class="ov on" id="start"><h2 id="sTitle"></h2><ul class="steps" id="sSteps"></ul><div class="row"><button class="btn go" id="play"></button></div></div>
+<div class="ov" id="over"><h2 id="oTitle"></h2><div class="stat"><div><small id="oTl"></small><span id="oTime"></span></div><div><small id="oMl"></small><span id="oMoves"></span></div></div>
+<p id="oBest" style="margin:6px 0 0"></p><div class="rec" id="oRec"></div>
+<div class="learn"><h3 id="oLearn"></h3><ul id="oList"></ul></div>
+<div class="row"><a class="btn" id="more" href="../tteok-tower/"></a><button class="btn go" id="retry"></button></div></div>
+</div></main>
+
+<style>
+.how{max-width:760px;margin:auto;padding:26px max(4vw,14px) 18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.how div{background:var(--panel);border-radius:16px;padding:14px 16px}
+.how b{display:block;font:400 22px "Black Han Sans",sans-serif;color:var(--gold)}
+.how p{margin:4px 0 0}
+@media(max-width:600px){.how{grid-template-columns:1fr}}
+.note{text-align:center;opacity:.7;font-size:13px;margin:0;padding:0 16px 30px}
+</style>
+<section class="how" id="how"></section>
+<p class="note" id="note"></p>
+
+<script>
+{
+const T={
+en:{name:'K-Food Match',tag:'Match Korean dishes and learn their names',start:'Start',h1:'Flip two cards to find a pair',h2:'Each match teaches you the Korean name',h3:'Show the Korean name when you order',time:'Time',moves:'Moves',done:'All matched!',best:'Best: {n}s',rec:'New record!',retry:'Again',more:'More games',learned:'Dishes you learned: show the Korean to order',hint:'Find all 8 pairs',note:'Tip: pointing at the Korean name works in almost any restaurant.'},
+ja:{name:'Kフード神経衰弱',tag:'韓国料理をそろえて名前を覚えよう',start:'スタート',h1:'2枚めくってペアを探す',h2:'そろうと韓国語の名前がわかる',h3:'注文のときに韓国語を見せよう',time:'時間',moves:'手数',done:'全部そろった！',best:'ベスト：{n}秒',rec:'新記録！',retry:'もう一回',more:'ほかのゲーム',learned:'覚えた料理：注文のときは韓国語を見せてね',hint:'8組のペアを探そう',note:'お店では韓国語の名前を指さすだけでほぼ通じます。'},
+zh:{name:'韩食翻翻乐',tag:'配对韩国料理，顺便学会菜名',start:'开始',h1:'翻开两张牌找出一对',h2:'配对成功就能学到韩文菜名',h3:'点餐时出示韩文名字',time:'时间',moves:'步数',done:'全部配对！',best:'最佳：{n}秒',rec:'新纪录！',retry:'再来',more:'更多游戏',learned:'学会的菜：点餐时出示韩文吧',hint:'找出全部8对',note:'在餐厅指一下韩文菜名基本就能点餐。'},
+ko:{name:'K-푸드 짝 맞추기',tag:'한국 음식 짝 맞추고 이름 배우기',start:'시작',h1:'카드 두 장을 뒤집어 짝을 찾아요',h2:'짝을 맞추면 한국어 이름이 나와요',h3:'주문할 때 한국어 이름을 보여주세요',time:'시간',moves:'횟수',done:'다 맞췄어요!',best:'최고 기록: {n}초',rec:'신기록!',retry:'다시',more:'다른 게임',learned:'오늘 배운 음식: 주문할 때 한국어를 보여주세요',hint:'8쌍을 모두 찾아요',note:'식당에서 한국어 이름을 가리키기만 해도 대부분 주문할 수 있어요.'}};
+/* key, hangul, romanization, en, ja, zh */
+const FD=[
+['bibimbap','비빔밥','bibimbap','Bibimbap','ビビンバ','拌饭'],
+['gimbap','김밥','gimbap','Gimbap','キンパ','紫菜包饭'],
+['tteokbokki','떡볶이','tteokbokki','Tteokbokki','トッポッキ','辣炒年糕'],
+['kimchi','김치','kimchi','Kimchi','キムチ','泡菜'],
+['bulgogi','불고기','bulgogi','Bulgogi','プルコギ','烤牛肉'],
+['japchae','잡채','japchae','Japchae','チャプチェ','杂菜'],
+['mandu','만두','mandu','Dumplings','マンドゥ','饺子'],
+['hotteok','호떡','hotteok','Hotteok','ホットク','糖饼'],
+['samgyeopsal','삼겹살','samgyeopsal','Pork belly BBQ','サムギョプサル','烤五花肉'],
+['bingsu','빙수','bingsu','Bingsu','ピンス','韩式刨冰'],
+['naengmyeon','냉면','naengmyeon','Cold noodles','冷麺','冷面'],
+['chicken','치킨','chikin','Korean fried chicken','チキン','韩式炸鸡']];
+const plate='<ellipse cx="50" cy="64" rx="44" ry="22" fill="#e9e2d6"/><ellipse cx="50" cy="61" rx="38" ry="17" fill="#fffdf7"/>';
+const bowl=(a,b)=>`<path d="M8 48 Q12 92 50 92 Q88 92 92 48Z" fill="${a}"/><ellipse cx="50" cy="48" rx="42" ry="13" fill="${b}"/>`;
+const SV={
+bibimbap:bowl('#2f2a28','#4a403a')+'<ellipse cx="30" cy="48" rx="11" ry="5" fill="#43a047"/><ellipse cx="50" cy="42" rx="11" ry="4.5" fill="#f08a24"/><ellipse cx="70" cy="48" rx="11" ry="5" fill="#7a4a2a"/><ellipse cx="40" cy="54" rx="10" ry="4" fill="#f3eccd"/><ellipse cx="62" cy="54" rx="9" ry="4" fill="#d7261e"/><ellipse cx="50" cy="48" rx="10" ry="6" fill="#fff"/><circle cx="50" cy="48" r="4" fill="#ffb300"/>',
+gimbap:plate+[[27,58],[50,48],[73,58]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="15" fill="#1b1f1a"/><circle cx="${x}" cy="${y}" r="12" fill="#fbfaf3"/><circle cx="${x-4}" cy="${y-3}" r="3.2" fill="#f6c343"/><circle cx="${x+4}" cy="${y-3}" r="3" fill="#f08a24"/><circle cx="${x-3}" cy="${y+4}" r="3" fill="#43a047"/><circle cx="${x+4}" cy="${y+4}" r="2.8" fill="#f48fb1"/><circle cx="${x}" cy="${y}" r="2.4" fill="#7a4a2a"/>`).join(''),
+tteokbokki:plate+'<ellipse cx="50" cy="60" rx="32" ry="13" fill="#d7261e"/>'+[[34,56,-20],[52,54,15],[64,62,-8],[42,65,10],[58,48,-35]].map(([x,y,r])=>`<rect x="${x-11}" y="${y-4}" width="22" height="8" rx="4" fill="#fff3dc" stroke="#c4221a" stroke-width="1.5" transform="rotate(${r} ${x} ${y})"/>`).join('')+'<circle cx="46" cy="52" r="2" fill="#43a047"/><circle cx="68" cy="56" r="2" fill="#43a047"/><circle cx="38" cy="62" r="1.8" fill="#43a047"/>',
+kimchi:'<ellipse cx="50" cy="66" rx="40" ry="18" fill="#e9e2d6"/><path d="M18 62 Q30 22 56 40 Q60 58 18 62Z" fill="#e5482c"/><path d="M40 64 Q56 26 84 44 Q80 64 40 64Z" fill="#d93a1f"/><path d="M30 60 Q38 40 52 44" stroke="#f6e7b0" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M52 62 Q62 42 76 46" stroke="#f6e7b0" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="34" cy="48" r="1.5" fill="#fff"/><circle cx="66" cy="52" r="1.5" fill="#fff"/>',
+bulgogi:plate+[[30,52],[44,62],[58,50],[68,64],[40,46]].map(([x,y],i)=>`<path d="M${x-10} ${y} Q${x} ${y-8+i%2*4} ${x+12} ${y+2}" stroke="#7a3e1d" stroke-width="7" fill="none" stroke-linecap="round"/>`).join('')+'<path d="M36 56 l8 -3 M56 58 l8 -2" stroke="#43a047" stroke-width="3" stroke-linecap="round"/><circle cx="48" cy="54" r="1.4" fill="#fff6d0"/><circle cx="62" cy="58" r="1.4" fill="#fff6d0"/><circle cx="34" cy="60" r="1.4" fill="#fff6d0"/>',
+japchae:plate+Array.from({length:9},(_,i)=>`<path d="M${20+i*3} ${54+i%3*4} Q${40+i*2} ${36+i*3} ${78-i*2} ${58+i%4*3}" stroke="#8a5a3c" stroke-width="2" fill="none" opacity=".85"/>`).join('')+'<rect x="34" y="50" width="12" height="3" rx="1.5" fill="#f08a24" transform="rotate(-20 40 51)"/><rect x="56" y="56" width="12" height="3" rx="1.5" fill="#43a047" transform="rotate(15 62 57)"/><rect x="46" y="62" width="10" height="3" rx="1.5" fill="#f6c343"/>',
+mandu:'<ellipse cx="50" cy="64" rx="44" ry="22" fill="#c9a66b"/><ellipse cx="50" cy="61" rx="38" ry="17" fill="#e0c48e"/>'+[[30,62],[52,52],[70,64]].map(([x,y])=>`<path d="M${x-16} ${y+4} Q${x} ${y-22} ${x+16} ${y+4}Z" fill="#f7f0df" stroke="#d9cbb0" stroke-width="1.5"/><path d="M${x-8} ${y-6} l2 4 M${x-2} ${y-9} l1 4 M${x+4} ${y-9} l-1 4 M${x+9} ${y-6} l-2 4" stroke="#d9cbb0" stroke-width="1.5"/>`).join(''),
+hotteok:'<ellipse cx="50" cy="66" rx="40" ry="16" fill="#e9e2d6"/><defs><radialGradient id="ht"><stop offset="0" stop-color="#a85e1b"/><stop offset=".6" stop-color="#d98a2b"/><stop offset="1" stop-color="#b8691f"/></radialGradient></defs><ellipse cx="50" cy="56" rx="32" ry="20" fill="url(#ht)"/><ellipse cx="50" cy="54" rx="12" ry="6" fill="#6e3a10"/><path d="M30 48 Q40 42 52 44" stroke="#ffe2a8" stroke-width="2.5" fill="none" stroke-linecap="round"/>',
+samgyeopsal:'<circle cx="50" cy="56" r="40" fill="#333"/>'+[30,40,50,60,70].map(x=>`<line x1="${x}" y1="22" x2="${x}" y2="90" stroke="#555" stroke-width="2"/>`).join('')+[[24,40],[44,54],[26,66]].map(([x,y])=>`<g transform="rotate(-12 ${x+18} ${y})"><rect x="${x}" y="${y-7}" width="38" height="14" rx="3" fill="#f2a7a0"/><rect x="${x}" y="${y-3}" width="38" height="3" fill="#fbe9e4"/><rect x="${x}" y="${y+3}" width="38" height="2.5" fill="#fbe9e4"/><rect x="${x}" y="${y-7}" width="38" height="14" rx="3" fill="none" stroke="#b86a3c" stroke-width="1.5"/></g>`).join(''),
+bingsu:'<path d="M18 52 Q22 88 50 88 Q78 88 82 52Z" fill="#cfe8f3" opacity=".9"/><ellipse cx="50" cy="52" rx="32" ry="8" fill="#e7f5fb"/><path d="M22 52 Q50 4 78 52Z" fill="#fff"/><path d="M34 34 Q50 22 66 34 Q50 40 34 34Z" fill="#6d1f1f"/><circle cx="44" cy="31" r="2" fill="#8a2a2a"/><circle cx="56" cy="30" r="2" fill="#8a2a2a"/><path d="M28 46 l6 -8 l6 8Z" fill="#e53935"/><path d="M60 46 l6 -8 l6 8Z" fill="#e53935"/><circle cx="50" cy="44" r="4" fill="#f6e7b0"/>',
+naengmyeon:bowl('#9aa6ad','#c9b38a')+Array.from({length:6},(_,i)=>`<path d="M${22+i*3} ${46+i%2*3} Q50 ${36+i} ${78-i*3} ${48+i%3*2}" stroke="#4b3a2e" stroke-width="2.2" fill="none"/>`).join('')+'<ellipse cx="50" cy="42" rx="8" ry="5" fill="#fff"/><circle cx="50" cy="42" r="3.4" fill="#ffb300"/><rect x="62" y="44" width="12" height="3" rx="1.5" fill="#43a047"/><rect x="24" y="44" width="7" height="7" rx="1.5" fill="#e3f4fb" stroke="#b7dbe8"/>',
+chicken:'<path d="M14 50 L22 88 L78 88 L86 50Z" fill="#c58b4a"/><path d="M14 50 L86 50 L80 44 L20 44Z" fill="#f5e9d0"/>'+[[34,44,-30],[52,38,10],[66,46,35],[44,54,0]].map(([x,y,r])=>`<g transform="rotate(${r} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="12" ry="9" fill="#d9902f"/><ellipse cx="${x-3}" cy="${y-3}" rx="5" ry="3" fill="#f0b558"/><rect x="${x+9}" y="${y-2}" width="9" height="4" rx="2" fill="#fbf3e3"/></g>`).join('')};
+const svg=(k,lbl)=>`<svg viewBox="0 0 100 100" role="img" aria-label="${lbl}">${SV[k]}</svg>`;
+
+const LK=['en','ja','zh','ko'],$=id=>document.getElementById(id);
+let lang=(navigator.language||'en').slice(0,2);if(!LK.includes(lang))lang='en';
+let save={best:0,lang:null};
+try{const v=JSON.parse(localStorage.getItem('kfoodmatch1'));if(v)save=Object.assign(save,v)}catch(e){}
+if(LK.includes(save.lang))lang=save.lang;
+const store=()=>{try{localStorage.setItem('kfoodmatch1',JSON.stringify(save))}catch(e){}};
+const tr=(k,o={})=>T[lang][k].replace(/\{(\w)\}/g,(_,x)=>o[x]);
+const fname=f=>f[3+LK.indexOf(lang)];
+
+let AC=null,mute=false;
+function snd(f,t=.09,type='square',v=.05){if(mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+t);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+t)}catch(e){}}
+
+let deck=[],picked=[],first=null,lock=false,matched=0,moves=0,t0=0,elapsed=0,timer=null,st='ready',lastMatch=null,newRec=false;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function deal(){
+  picked=shuffle(FD.slice()).slice(0,8);deck=shuffle([...picked,...picked].map((f,i)=>({f,id:i})));
+  first=null;lock=false;matched=0;moves=0;elapsed=0;t0=0;lastMatch=null;clearInterval(timer);
+  $('grid').innerHTML=deck.map((c,i)=>`<button class="c" data-i="${i}" aria-label="Card ${i+1}"><span class="in"><span class="fa bk"><b>맛</b></span><span class="fa fr">${svg(c.f[0],fname(c.f))}<span class="nm">${fname(c.f)}</span></span></span></button>`).join('');
+  $('time').textContent='0.0';$('moves').textContent='0';banner();
+}
+function banner(){
+  const b=$('banner');
+  if(!lastMatch){b.innerHTML=`<p>${tr('hint')}</p>`;return}
+  const f=lastMatch;b.innerHTML=`${svg(f[0],fname(f))}<div class="t"><b>${fname(f)}</b><span class="ko">${f[1]}</span><span class="ro">${f[2]}</span></div>`;
+}
+function tick(){elapsed=(performance.now()-t0)/1000;$('time').textContent=elapsed.toFixed(1)}
+$('grid').addEventListener('click',e=>{
+  const el=e.target.closest('.c');if(!el||st!=='play'||lock||el.classList.contains('f'))return;
+  if(!t0){t0=performance.now();timer=setInterval(tick,100)}
+  el.classList.add('f');snd(520,.05,'triangle',.05);
+  if(!first){first=el;return}
+  moves++;$('moves').textContent=moves;
+  const a=deck[first.dataset.i].f,b=deck[el.dataset.i].f;
+  if(a[0]===b[0]){
+    first.classList.add('m');el.classList.add('m');first.disabled=true;el.disabled=true;first=null;matched++;lastMatch=a;banner();
+    snd(660,.1,'triangle',.08);setTimeout(()=>snd(990,.15,'triangle',.08),90);
+    if(matched===8)finish();
+  }else{
+    lock=true;const f1=first;first=null;
+    setTimeout(()=>{f1.classList.remove('f');el.classList.remove('f');lock=false},750);
+    setTimeout(()=>snd(200,.08,'square',.03),300);
+  }
+});
+function finish(){
+  clearInterval(timer);tick();st='over';const t=+elapsed.toFixed(1);
+  newRec=!save.best||t<save.best;if(newRec){save.best=t;store()}
+  setTimeout(()=>{fillOver();$('over').classList.add('on');snd(523,.12,'triangle',.08);setTimeout(()=>snd(659,.12,'triangle',.08),120);setTimeout(()=>snd(784,.25,'triangle',.08),240)},700);
+}
+function fillOver(){
+  $('oTitle').textContent=tr('done');$('oTl').textContent=tr('time');$('oMl').textContent=tr('moves');
+  $('oTime').textContent=elapsed.toFixed(1)+'s';$('oMoves').textContent=moves;
+  $('oBest').textContent=tr('best',{n:save.best});$('oRec').textContent=newRec?tr('rec'):'';$('oLearn').textContent=tr('learned');
+  $('oList').innerHTML=picked.map(f=>`<li>${svg(f[0],fname(f))}<span><b>${f[1]}</b>${fname(f)}</span></li>`).join('');
+}
+function begin(){deal();st='play';$('start').classList.remove('on');$('over').classList.remove('on');snd(440,.1,'triangle',.06)}
+
+function ui(){
+  document.documentElement.lang=lang==='zh'?'zh-CN':lang;document.title=T[lang].name;
+  $('tag').textContent=tr('tag');
+  $('langs').innerHTML=[['en','EN'],['ja','日本語'],['zh','中文'],['ko','한국어']].map(([k,l])=>`<button data-l="${k}" aria-pressed="${k===lang}">${l}</button>`).join('');
+  $('lT').textContent=tr('time');$('lM').textContent=tr('moves');
+  $('sTitle').textContent=tr('name');$('sSteps').innerHTML=['h1','h2','h3'].map(k=>`<li>${tr(k)}</li>`).join('');
+  $('play').textContent=tr('start');$('retry').textContent=tr('retry');$('more').textContent=tr('more');
+  $('how').innerHTML=[['FLIP','h1'],['LEARN','h2'],['ORDER','h3']].map(([h,k])=>`<div><b>${h}</b><p>${tr(k)}</p></div>`).join('');
+  $('note').textContent=tr('note');
+  document.querySelectorAll('.c').forEach(el=>{const f=deck[el.dataset.i].f;el.querySelector('.nm').textContent=fname(f)});
+  banner();if(st==='over')fillOver();
+}
+$('langs').onclick=e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.l;save.lang=lang;store();ui()};
+$('play').onclick=begin;$('retry').onclick=begin;
+$('mute').onclick=()=>{mute=!mute;$('mute').style.opacity=mute?.4:1};
+deal();ui();
+}
+</script>
+</body></html>
