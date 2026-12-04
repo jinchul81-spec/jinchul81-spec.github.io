@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tteokbokki Tower</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cheeky street-food fun, readable in four languages
+   IDEA: a pojangmacha (street-food tent) counter at night
+   PICTURE: the tower of saucy rice cakes rising out of a black pan
+   COLOUR+TYPE: tent orange, gochujang red, rice-cake ivory on warm night brown; Black Han Sans + Gowun Dodum
+   LAYOUT: brand and language row, the 9:16 game, three short how-to cards */
+:root{color-scheme:dark;--bg:#1f120d;--ink:#fff3e2;--red:#d7261e;--org:#f08a24;--ivory:#fff6e4;--panel:#3a2219}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+button,a{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:14px max(4vw,14px) 12px;max-width:760px;margin:auto}
+.brand{font:400 clamp(26px,6.5vw,40px)/1.05 "Black Han Sans",sans-serif;margin:0}
+.brand span{color:var(--red)}
+.tag{margin:4px 0 0;opacity:.8;font-size:14px}
+.langs{display:flex;flex-wrap:wrap;gap:6px}
+.langs button{white-space:nowrap;min-height:40px;padding:0 12px;border-radius:20px;border:1px solid #ffffff33;background:transparent;font-size:14px}
+.langs button[aria-pressed=true]{background:var(--org);color:#2a1206;border-color:var(--org)}
+</style>
+<header class="top"><div><h1 class="brand" id="title">떡볶이 <span>TOWER</span></h1><p class="tag" id="tag"></p></div><nav class="langs" id="langs" aria-label="Language"></nav></header>
+
+<style>
+.cab{display:flex;justify-content:center;padding:6px 12px 0}
+#stage{position:relative;width:min(100%,calc(80vh*9/16),460px);aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#2b1710;box-shadow:0 0 0 3px var(--red),0 0 0 7px var(--org),0 18px 50px #000a;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;left:0;right:0;top:54px;text-align:center;pointer-events:none}
+#score{font:400 64px/1 "Black Han Sans",sans-serif;color:#fff;text-shadow:0 4px 0 #0006}
+#best{font-size:14px;opacity:.85;margin-top:2px}
+#mute{position:absolute;right:10px;top:10px;border:0;background:#0008;border-radius:50%;width:44px;height:44px;font-size:18px;z-index:2}
+.ov{position:absolute;inset:0;display:none;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding:22px 18px 26px;background:linear-gradient(#1f120d00 30%,#1f120dee 60%,#1f120d)}
+.ov.on{display:flex}
+.ov h2{font:400 34px/1.1 "Black Han Sans",sans-serif;margin:0 0 8px}
+.ov p{margin:0 0 4px;font-size:16px}
+.big{font:400 72px/1 "Black Han Sans",sans-serif;color:var(--org)}
+.rec{color:#ffd54a;font:400 18px "Black Han Sans",sans-serif;min-height:24px}
+.row{display:flex;gap:8px;margin-top:14px;width:100%;max-width:330px}
+.btn{flex:1;min-height:52px;border-radius:14px;border:0;padding:0 14px;background:var(--panel);font:400 18px "Black Han Sans",sans-serif;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.go{background:var(--red);box-shadow:0 4px 0 #7c1410;font-size:21px}
+.steps{list-style:none;padding:0;margin:4px 0 0;font-size:15px;opacity:.9}
+@media (max-width:600px),(pointer:coarse) and (max-height:600px){
+  .top{flex-wrap:nowrap;padding:6px 10px;gap:8px;height:52px}
+  .brand{font-size:23px;white-space:nowrap}.tag{display:none}
+  .langs{flex-wrap:nowrap;gap:4px}.langs button{min-height:36px;padding:0 8px;font-size:13px}
+  .cab{padding:0 4px}
+  #stage{width:100%;aspect-ratio:auto;height:calc(100vh - 58px);height:calc(100dvh - 58px);border-radius:14px;box-shadow:0 0 0 2px var(--red),0 0 0 4px var(--org)}
+}
+</style>
+<main class="cab"><div id="stage" aria-label="Game screen. Tap to drop the rice cake">
+<canvas id="cv"></canvas>
+<div class="hud"><div id="score">0</div><div id="best"></div></div>
+<button id="mute" aria-label="Sound on or off">♪</button>
+<div class="ov on" id="start"><h2 id="sTitle"></h2><ul class="steps" id="sSteps"></ul><div class="row"><button class="btn go" id="play"></button></div></div>
+<div class="ov" id="over"><h2 id="oTitle"></h2><div class="big" id="oScore">0</div><p id="oBest"></p><div class="rec" id="oRec"></div>
+<div class="row"><a class="btn" id="more" href="../zodiac-run/"></a><button class="btn go" id="retry"></button></div></div>
+</div></main>
+
+<style>
+.how{max-width:760px;margin:auto;padding:26px max(4vw,14px) 18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.how div{background:var(--panel);border-radius:16px;padding:14px 16px}
+.how b{display:block;font:400 22px "Black Han Sans",sans-serif;color:var(--org)}
+.how p{margin:4px 0 0}
+@media(max-width:600px){.how{grid-template-columns:1fr}}
+.note{text-align:center;opacity:.7;font-size:13px;margin:0;padding:0 16px 30px}
+</style>
+<section class="how" id="how"></section>
+<p class="note" id="note"></p>
+
+<script>
+{
+const T={
+en:{name:'Tteokbokki Tower',tag:'Stack spicy rice cakes while you wait',start:'Start',h1:'Tap to drop the rice cake',h2:'Anything hanging off gets cut',h3:'Land 3 perfect drops in a row and it grows back',over:'Tower toppled!',best:'Best: {n}',rec:'New record!',retry:'Again',more:'More games',perfect:'Perfect!',m10:'Spicy!',m20:'Extra spicy!',m30:'Fire!',note:'Tteokbokki: chewy rice cakes in sweet and spicy red sauce, a favourite Korean street food.'},
+ja:{name:'トッポッキタワー',tag:'待ち時間に、辛いお餅を積み上げよう',start:'スタート',h1:'タップでお餅を落とす',h2:'はみ出た部分は切れて落ちる',h3:'3回連続ぴったりで少し大きく戻る',over:'タワーが崩れた！',best:'ベスト：{n}',rec:'新記録！',retry:'もう一回',more:'ほかのゲーム',perfect:'ぴったり！',m10:'辛い！',m20:'激辛！',m30:'火を噴く！',note:'トッポッキは甘辛いソースで煮たもちもちのお餅。韓国の定番屋台フードです。'},
+zh:{name:'炒年糕叠叠乐',tag:'排队时叠一叠辣炒年糕',start:'开始',h1:'点击放下年糕',h2:'超出的部分会被切掉',h3:'连续3次完美会再变长',over:'塔倒了！',best:'最高：{n}',rec:'新纪录！',retry:'再来',more:'更多游戏',perfect:'完美！',m10:'辣！',m20:'超辣！',m30:'喷火！',note:'辣炒年糕（떡볶이）是甜辣酱煮的软糯年糕，韩国最受欢迎的街头小吃。'},
+ko:{name:'떡볶이 쌓기',tag:'기다리는 동안 매콤한 떡 쌓기',start:'시작',h1:'톡 눌러서 떡을 떨어뜨려요',h2:'삐져나온 부분은 잘려 나가요',h3:'3번 연속 딱 맞추면 다시 길어져요',over:'와르르!',best:'최고 기록: {n}',rec:'신기록!',retry:'다시',more:'다른 게임',perfect:'딱!',m10:'매콤!',m20:'엄청 매워!',m30:'불맛!',note:'떡볶이는 달콤 매콤한 고추장 양념에 졸인 쫄깃한 떡으로, 한국의 대표 길거리 음식이에요.'}};
+const LK=['en','ja','zh','ko'],$=id=>document.getElementById(id);
+let lang=(navigator.language||'en').slice(0,2);if(!LK.includes(lang))lang='en';
+let save={best:0,lang:null};
+try{const v=JSON.parse(localStorage.getItem('tteoktower1'));if(v)save=Object.assign(save,v)}catch(e){}
+if(LK.includes(save.lang))lang=save.lang;
+const store=()=>{try{localStorage.setItem('tteoktower1',JSON.stringify(save))}catch(e){}};
+const tr=(k,o={})=>T[lang][k].replace(/\{(\w)\}/g,(_,x)=>o[x]);
+
+let AC=null,mute=false;
+function snd(f,t=.09,type='square',v=.05){if(mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+t);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+t)}catch(e){}}
+
+/* ---------- canvas ---------- */
+const box=$('stage'),cv=$('cv'),ctx=cv.getContext('2d');
+let W=360,H=640,U=1,PH=24,W0=200;
+function fit(){const r=box.getBoundingClientRect();const d=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*d);cv.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);U=W/360;PH=Math.min(26*U,H/26);W0=W*.56}
+function rr(x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.arc(x+w-r,y+r,r,-Math.PI/2,0);ctx.lineTo(x+w,y+h-r);ctx.arc(x+w-r,y+h-r,r,0,Math.PI/2);ctx.lineTo(x+r,y+h);ctx.arc(x+r,y+h-r,r,Math.PI/2,Math.PI);ctx.lineTo(x,y+r);ctx.arc(x+r,y+r,r,Math.PI,Math.PI*1.5);ctx.closePath()}
+function cake(x,y,w,h,type,seed){
+  ctx.save();rr(x,y,w,h,h/2);ctx.clip();
+  const g=ctx.createLinearGradient(0,y,0,y+h);
+  if(type==='eomuk'){g.addColorStop(0,'#f6c06a');g.addColorStop(1,'#c9822e')}else{g.addColorStop(0,'#fffaf0');g.addColorStop(1,'#e9d6b4')}
+  ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
+  if(type==='eomuk'){ctx.strokeStyle='#a5651f';ctx.lineWidth=1.5*U;ctx.beginPath();for(let i=x+6*U;i<x+w;i+=10*U){ctx.moveTo(i,y+h*.25);ctx.quadraticCurveTo(i+4*U,y+h*.5,i,y+h*.8)}ctx.stroke()}
+  ctx.fillStyle='rgba(205,32,24,.92)';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w,y);ctx.lineTo(x+w,y+h*.32);
+  for(let i=x+w,k=0;i>x;i-=14*U,k++){const dd=(Math.sin(seed*7+k*2.3)*.5+.5)*h*.38;ctx.quadraticCurveTo(i-3*U,y+h*.32+dd,i-7*U,y+h*.32);ctx.quadraticCurveTo(i-10*U,y+h*.3,i-14*U,y+h*.32)}
+  ctx.lineTo(x,y);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.55)';rr(x+h*.4,y+h*.48,Math.max(0,w-h*.8),h*.12,h*.06);ctx.fill();
+  ctx.fillStyle='#fff3c8';for(let i=0;i<w/22/U;i++){ctx.fillRect(x+((seed*53+i*37)%1)*0+(i*22+((seed*13)%9))*U,y+h*.14,2.4*U,1.4*U)}
+  ctx.restore();
+}
+function pan(x,y,w,h){
+  ctx.fillStyle='#151515';ctx.fillRect(x-w*.32,y+h*.28,w*.3,h*.26);ctx.fillRect(x+w*1.02,y+h*.28,w*.3,h*.26);
+  const g=ctx.createLinearGradient(0,y,0,y+h*1.4);g.addColorStop(0,'#3b3b3b');g.addColorStop(1,'#0d0d0d');ctx.fillStyle=g;rr(x-w*.06,y,w*1.12,h*1.4,h*.5);ctx.fill();
+  ctx.fillStyle='#c4221a';rr(x-w*.02,y-h*.1,w*1.04,h*.45,h*.2);ctx.fill();
+}
+const tentCols=['#d7261e','#fff3e2'];
+function scene(cam){
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#3a1a10');g.addColorStop(.6,'#5a2a14');g.addColorStop(1,'#2b1710');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#ffb34712';for(let i=0;i<6;i++){const y=((i*170+cam*.3)%(H+200))-100;ctx.beginPath();ctx.arc(W*(i%2?.15:.85),y,40*U,0,7);ctx.fill()}
+  const sw=W/8;for(let i=0;i<8;i++){ctx.fillStyle=tentCols[i%2];ctx.beginPath();ctx.moveTo(i*sw,0);ctx.lineTo(i*sw+sw,0);ctx.lineTo(i*sw+sw,26*U);ctx.arc(i*sw+sw/2,26*U,sw/2,0,Math.PI);ctx.fill()}
+  ctx.fillStyle='#2a1a12';ctx.fillRect(0,H-cam*0-0,0,0);
+}
+function steam(x,y,t){ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=3*U;ctx.lineCap='round';for(let k=0;k<3;k++){ctx.beginPath();const bx=x+(k-1)*18*U;for(let i=0;i<=12;i++){const yy=y-i*5*U,xx=bx+Math.sin(t*3+i*.6+k)*5*U;i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)}ctx.stroke()}}
+
+/* ---------- game ---------- */
+let st='ready',stack=[],cur=null,falling=[],pops=[],cam=0,camT=0,combo=0,score=0,clock=0,shake=0,newRec=false;
+const baseY=()=>H*.8;
+function reset(){
+  fit();stack=[{x:(W-W0)/2,w:W0,type:'tteok',seed:0}];falling=[];pops=[];cam=camT=0;combo=0;score=0;newRec=false;spawn();$('score').textContent='0';
+}
+function spawn(){
+  const top=stack[stack.length-1],lv=stack.length,from=lv%2?-1:1;
+  cur={w:top.w,x:from<0?-top.w*.6:W-top.w*.4,dir:-from,sp:(150+Math.min(lv,40)*7)*U,type:lv%4===3?'eomuk':'tteok',seed:lv*1.37};
+}
+function drop(){
+  if(st!=='play'||!cur)return;
+  const top=stack[stack.length-1],diff=cur.x-top.x,yTop=baseY()-stack.length*PH;
+  const L=Math.max(cur.x,top.x),R=Math.min(cur.x+cur.w,top.x+top.w),ov=R-L;
+  if(ov<=0){falling.push({x:cur.x,y:yTop,w:cur.w,type:cur.type,seed:cur.seed,vy:0,vx:cur.dir*60*U,r:0});cur=null;over();return}
+  let nx=L,nw=ov;
+  if(Math.abs(diff)<4.5*U){nx=top.x;nw=top.w;combo++;pops.push({t:tr('perfect'),x:W/2,y:yTop,a:1});snd(660+combo*60,.12,'triangle',.08);
+    if(combo>=3){const g=Math.min(10*U,W0-nw);nw+=g;nx-=g/2}}
+  else{combo=0;const cutW=cur.w-ov,cutX=cur.x<top.x?cur.x:R;falling.push({x:cutX,y:yTop,w:cutW,type:cur.type,seed:cur.seed,vy:0,vx:(cur.x<top.x?-1:1)*40*U,r:0});snd(320,.07,'square',.05)}
+  stack.push({x:nx,w:nw,type:cur.type,seed:cur.seed});score++;$('score').textContent=score;
+  const m={10:'m10',20:'m20',30:'m30'}[score];if(m){pops.push({t:tr(m),x:W/2,y:yTop-30*U,a:1,big:1});shake=.25;snd(880,.2,'triangle',.08)}
+  camT=Math.max(0,stack.length*PH-H*.42);spawn();
+}
+function over(){
+  st='over';shake=.35;snd(180,.3,'sawtooth',.06);setTimeout(()=>snd(120,.4,'sawtooth',.06),180);
+  if(score>save.best){save.best=score;newRec=score>0;store()}
+  setTimeout(()=>{$('oTitle').textContent=tr('over');$('oScore').textContent=score;$('oBest').textContent=tr('best',{n:save.best});$('oRec').textContent=newRec?tr('rec'):'';$('over').classList.add('on')},900);
+  $('best').textContent=tr('best',{n:save.best});
+}
+function begin(){reset();st='play';$('start').classList.remove('on');$('over').classList.remove('on');snd(520,.1,'triangle',.06)}
+
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;clock+=dt;
+  if(cur&&st==='play'){cur.x+=cur.dir*cur.sp*dt;const lo=-cur.w*.6,hi=W-cur.w*.4;if(cur.x<lo){cur.x=lo;cur.dir=1}if(cur.x>hi){cur.x=hi;cur.dir=-1}}
+  cam+=(camT-cam)*Math.min(1,dt*6);shake=Math.max(0,shake-dt);
+  ctx.save();if(shake>0)ctx.translate((Math.random()-.5)*8*U*shake,(Math.random()-.5)*8*U*shake);
+  scene(cam);ctx.save();ctx.translate(0,cam);
+  pan(stack[0].x,baseY(),stack[0].w,PH);
+  for(let i=1;i<stack.length;i++){const s=stack[i];cake(s.x,baseY()-i*PH,s.w,PH-1.5*U,s.type,s.seed)}
+  const topY=baseY()-stack.length*PH;
+  if(stack.length>1)steam(stack[stack.length-1].x+stack[stack.length-1].w/2,topY-4*U,clock);
+  if(cur&&st==='play')cake(cur.x,topY,cur.w,PH-1.5*U,cur.type,cur.seed);
+  for(let i=falling.length-1;i>=0;i--){const f=falling[i];f.vy+=1600*U*dt;f.y+=f.vy*dt;f.x+=f.vx*dt;f.r+=f.vx*.0006*dt*60;
+    ctx.save();ctx.translate(f.x+f.w/2,f.y+PH/2);ctx.rotate(f.r);cake(-f.w/2,-PH/2,f.w,PH-1.5*U,f.type,f.seed);ctx.restore();if(f.y>H-cam+200)falling.splice(i,1)}
+  for(let i=pops.length-1;i>=0;i--){const p=pops[i];p.y-=40*U*dt;p.a-=dt*.9;ctx.globalAlpha=Math.max(0,p.a);ctx.fillStyle=p.big?'#ffd54a':'#fff';ctx.font=`${(p.big?34:24)*U}px "Black Han Sans",sans-serif`;ctx.textAlign='center';ctx.fillText(p.t,p.x,p.y);ctx.globalAlpha=1;if(p.a<=0)pops.splice(i,1)}
+  ctx.restore();ctx.restore();
+  requestAnimationFrame(frame);
+}
+
+/* ---------- input & ui ---------- */
+box.addEventListener('pointerdown',e=>{if(e.target.closest('button,a'))return;if(st==='play'){e.preventDefault();drop()}});
+addEventListener('keydown',e=>{if(e.code==='Space'||e.key==='Enter'){if(st==='play'){e.preventDefault();drop()}}});
+function ui(){
+  document.documentElement.lang=lang==='zh'?'zh-CN':lang;document.title=T[lang].name;
+  $('tag').textContent=tr('tag');
+  $('langs').innerHTML=[['en','EN'],['ja','日本語'],['zh','中文'],['ko','한국어']].map(([k,l])=>`<button data-l="${k}" aria-pressed="${k===lang}">${l}</button>`).join('');
+  $('sTitle').textContent=tr('name');$('sSteps').innerHTML=['h1','h2','h3'].map(k=>`<li>${tr(k)}</li>`).join('');
+  $('play').textContent=tr('start');$('retry').textContent=tr('retry');$('more').textContent=tr('more');
+  $('best').textContent=save.best?tr('best',{n:save.best}):'';
+  $('how').innerHTML=[['TAP','h1'],['CUT','h2'],['×3','h3']].map(([h,k])=>`<div><b>${h}</b><p>${tr(k)}</p></div>`).join('');
+  $('note').textContent=tr('note');
+  if(st==='over'){$('oTitle').textContent=tr('over');$('oBest').textContent=tr('best',{n:save.best});$('oRec').textContent=newRec?tr('rec'):''}
+}
+$('langs').onclick=e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.l;save.lang=lang;store();ui()};
+$('play').onclick=begin;$('retry').onclick=begin;
+$('mute').onclick=()=>{mute=!mute;$('mute').style.opacity=mute?.4:1};
+const ro=new ResizeObserver(()=>{const old=W;fit();if(st!=='play'||Math.abs(old-W)>2){reset();if(st==='play')st='play'}});ro.observe(box);
+ui();reset();requestAnimationFrame(frame);
+}
+</script>
+</body></html>
