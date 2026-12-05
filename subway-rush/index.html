@@ -301,7 +301,7 @@ addEventListener('keydown',e=>{if(st!=='play')return;if(e.key==='ArrowLeft'||e.k
 function ui(){
   document.documentElement.lang=lang==='zh'?'zh-CN':lang;document.title=T[lang].name;
   $('tag').textContent=tr('tag');
-  $('langs').innerHTML=[['en','EN'],['ja','日本語'],['zh','中文'],['ko','한국어']].map(([k,l])=>`<button data-l="${k}" aria-pressed="${k===lang}">${l}</button>`).join('');
+  $('langs').innerHTML=[['en','EN'],['ja','日本語'],['zh','中文'],['ko','KR']].map(([k,l])=>`<button data-l="${k}" aria-pressed="${k===lang}">${l}</button>`).join('');
   $('sTitle').textContent=tr('name');$('sSteps').innerHTML=['h1','h2','h3'].map(k=>`<li>${tr(k)}</li>`).join('');
   const icS='<svg viewBox="0 0 64 58"><path d="M24 4h16v12" fill="none" stroke="#bfc5cc" stroke-width="3"/><path d="M24 4v12" stroke="#bfc5cc" stroke-width="3"/><rect x="14" y="14" width="36" height="34" rx="5" fill="#ff8a00"/><rect x="21" y="16" width="3" height="30" fill="#d96f00"/><rect x="31" y="16" width="3" height="30" fill="#d96f00"/><rect x="41" y="16" width="3" height="30" fill="#d96f00"/><circle cx="21" cy="51" r="4" fill="#222"/><circle cx="43" cy="51" r="4" fill="#222"/><path d="M4 30h6M54 30h6" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>';
   const icG='<svg viewBox="0 0 64 58"><circle cx="32" cy="12" r="10" fill="#00a84d" stroke="#fff" stroke-width="2"/><path d="M32 5l6 8h-4v6h-4v-6h-4z" fill="#fff"/><rect x="8" y="30" width="10" height="24" rx="2" fill="#c9ced4"/><rect x="46" y="30" width="10" height="24" rx="2" fill="#c9ced4"/><rect x="18" y="38" width="28" height="5" fill="#e2453c"/></svg>';
