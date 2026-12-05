@@ -34,6 +34,10 @@ a.g::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:
 a.g.wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px}
 a.g.wide .ic{font-size:40px}
 .ad{margin:18px 0 0;min-height:60px}
+a.trip{display:flex;align-items:center;gap:12px;margin:18px 0 0;padding:14px;border-radius:16px;background:linear-gradient(135deg,#2a5d9f,#2f8f6a);color:#fff;text-decoration:none}
+a.trip .ic{font-size:36px}
+a.trip b{display:block;font-size:16px}
+a.trip small{display:block;font-size:13px;opacity:.92;line-height:1.35}
 .about{margin:22px 0 0;padding:16px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line);font:14px/1.65 system-ui,-apple-system,"Noto Sans KR",sans-serif;color:#e6dbcb}
 .about h2{font-size:16px;margin:0 0 6px;color:var(--ink)}
 .about p{margin:0 0 8px}
@@ -49,6 +53,7 @@ a.g.wide .ic{font-size:40px}
   <p class="sub" data-i="sub">Free Korean games for your phone — play while you wait!</p>
   <div class="chips"><span data-i="c1">📱 No download</span><span data-i="c2">🔓 No sign-up</span><span data-i="c3">⏱ 1–5 min</span></div>
   <div class="grid" id="grid"></div>
+  <a class="trip" id="trip" href="https://koreaitda.com/?utm_source=kminigames&amp;utm_medium=referral" target="_blank" rel="noopener"><div class="ic">🧳</div><div><b data-i="tripT">Planning a Korea trip?</b><small data-i="tripD">Free trip planner, Korean phrases, taxi help and hanok stays — Korea Trip Companion by Itda.</small></div></a>
   <div class="ad"></div>
   <section class="about">
     <h2 data-i="aboutT">About</h2>
@@ -92,12 +97,12 @@ const GAMES=[
   d:{en:"Fire cannons at pirates and sea monsters.",ja:"海賊と海の怪物を大砲で撃退！",zh:"开炮击退海盗和海怪！",ko:"해적선과 바다 괴물을 물리쳐요."}}
 ];
 const T={
- en:{sub:"Free Korean games for your phone — play while you wait!",c1:"📱 No download",c2:"🔓 No sign-up",c3:"⏱ 1–5 min",min:"min",aboutT:"About",aboutP:"Nine short games inspired by Korean food, folk games and Seoul. Every game works in English, Japanese, Chinese and Korean. Pick one and tap!"},
- ja:{sub:"待ち時間にスマホで遊べる無料の韓国ゲーム！",c1:"📱 ダウンロード不要",c2:"🔓 登録不要",c3:"⏱ 1〜5分",min:"分",aboutT:"このサイトについて",aboutP:"韓国の食べ物・伝統遊び・ソウルをテーマにした9つのミニゲーム。どれも日本語で遊べます。好きなゲームをタップ！"},
- zh:{sub:"排队等候时用手机玩的免费韩国小游戏！",c1:"📱 无需下载",c2:"🔓 无需注册",c3:"⏱ 1–5分钟",min:"分钟",aboutT:"关于本站",aboutP:"以韩国美食、传统游戏和首尔为主题的9款小游戏，全部支持中文。选一个点开就能玩！"},
- ko:{sub:"줄 서서 기다릴 때 휴대폰으로 즐기는 무료 한국 게임!",c1:"📱 설치 없음",c2:"🔓 가입 없음",c3:"⏱ 1~5분",min:"분",aboutT:"소개",aboutP:"한국 음식, 전통 놀이, 서울을 주제로 한 미니게임 9개예요. 모든 게임이 영어·일본어·중국어·한국어를 지원해요."}
+ en:{tripT:"Planning a Korea trip?",tripD:"Free trip planner, Korean phrases, taxi help and hanok stays — Korea Trip Companion by Itda.",sub:"Free Korean games for your phone — play while you wait!",c1:"📱 No download",c2:"🔓 No sign-up",c3:"⏱ 1–5 min",min:"min",aboutT:"About",aboutP:"Nine short games inspired by Korean food, folk games and Seoul. Every game works in English, Japanese, Chinese and Korean. Pick one and tap!"},
+ ja:{tripT:"韓国旅行の準備中？",tripD:"無料の旅程作成、韓国語フレーズ、タクシー案内、韓屋ステイ — 旅行イッタ Korea Trip Companion",sub:"待ち時間にスマホで遊べる無料の韓国ゲーム！",c1:"📱 ダウンロード不要",c2:"🔓 登録不要",c3:"⏱ 1〜5分",min:"分",aboutT:"このサイトについて",aboutP:"韓国の食べ物・伝統遊び・ソウルをテーマにした9つのミニゲーム。どれも日本語で遊べます。好きなゲームをタップ！"},
+ zh:{tripT:"正在计划韩国旅行？",tripD:"免费行程规划、韩语常用句、打车帮助和韩屋住宿 — 旅行Itda Korea Trip Companion",sub:"排队等候时用手机玩的免费韩国小游戏！",c1:"📱 无需下载",c2:"🔓 无需注册",c3:"⏱ 1–5分钟",min:"分钟",aboutT:"关于本站",aboutP:"以韩国美食、传统游戏和首尔为主题的9款小游戏，全部支持中文。选一个点开就能玩！"},
+ ko:{tripT:"한국 여행 준비 중이세요?",tripD:"무료 일정 짜기, 한국어 문장, 택시 도움, 한옥 숙소까지 — 여행잇다 Korea Trip Companion",sub:"줄 서서 기다릴 때 휴대폰으로 즐기는 무료 한국 게임!",c1:"📱 설치 없음",c2:"🔓 가입 없음",c3:"⏱ 1~5분",min:"분",aboutT:"소개",aboutP:"한국 음식, 전통 놀이, 서울을 주제로 한 미니게임 9개예요. 모든 게임이 영어·일본어·중국어·한국어를 지원해요."}
 };
-let lang=(()=>{try{const v=localStorage.getItem("hub_lang");if(v&&T[v])return v}catch(e){}const n=(navigator.language||"en").slice(0,2);return T[n]?n:"en"})();
+let lang=(()=>{try{const q=new URLSearchParams(location.search).get("lang");if(q&&T[q]){localStorage.setItem("hub_lang",q);return q}}catch(e){}try{const v=localStorage.getItem("hub_lang");if(v&&T[v])return v}catch(e){}const n=(navigator.language||"en").slice(0,2);return T[n]?n:"en"})();
 function render(){
   document.documentElement.lang=lang;
   document.querySelectorAll("[data-i]").forEach(e=>e.textContent=T[lang][e.dataset.i]);
