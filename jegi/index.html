@@ -55,7 +55,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--org);outline-offset
   #stage{width:100%;aspect-ratio:auto;height:calc(100vh - 58px);height:calc(100dvh - 58px);border-radius:14px;box-shadow:0 0 0 2px var(--org),0 0 0 4px var(--red)}
 }
 </style>
-<main class="cab"><div id="stage" aria-label="Game screen. Tap the jegi to kick it">
+<main class="cab"><div id="stage" aria-label="Game screen. Tap when the jegi reaches the circle at the foot">
 <canvas id="cv"></canvas>
 <div class="hud"><div id="score">0</div><div id="best"></div></div>
 <button id="mute" aria-label="Sound on or off">♪</button>
@@ -78,10 +78,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--org);outline-offset
 <script>
 {
 const T={
-en:{name:'Jegi Kick',tag:'Keep the Korean shuttlecock in the air',start:'Start',h1:'Tap the jegi to kick it up',h2:'Tap the left side to send it right, and the other way round',h3:'Hit the centre for a perfect kick',over:'It hit the ground!',best:'Best: {n}',rec:'New record!',retry:'Again',more:'More games',perfect:'Perfect!',wind:'Wind!',ranks:['Neighbourhood kid','Alley champion','Jegi pro','Folk-village master','Legendary Jegi King'],next:'{n} more to the next rank',top:'Top rank reached!',note:'Jegichagi is a traditional Korean game. A jegi is a coin wrapped in paper or cloth with a colourful tail.'},
-ja:{name:'チェギ蹴り',tag:'韓国の羽根を落とさず蹴り続けよう',start:'スタート',h1:'チェギをタップして蹴り上げる',h2:'左側をタップすると右へ、右側なら左へ飛ぶ',h3:'真ん中をタップでぴったりキック',over:'落ちちゃった！',best:'ベスト：{n}',rec:'新記録！',retry:'もう一回',more:'ほかのゲーム',perfect:'ぴったり！',wind:'風だ！',ranks:['近所の子ども','路地の大将','チェギの達人','民俗村の名人','伝説のチェギ王'],next:'次のランクまであと{n}回',top:'最高ランク達成！',note:'チェギチャギは韓国の伝統的な遊び。チェギは穴あき銭を紙や布で包み、カラフルな房をつけたものです。'},
-zh:{name:'踢毽子',tag:'别让韩国毽子落地',start:'开始',h1:'点击毽子把它踢起来',h2:'点左边往右飞，点右边往左飞',h3:'点中间是完美一踢',over:'掉地上了！',best:'最高：{n}',rec:'新纪录！',retry:'再来',more:'更多游戏',perfect:'完美！',wind:'起风了！',ranks:['小区小朋友','胡同小霸王','毽子高手','民俗村名人','传说中的毽子王'],next:'距离下一级还差{n}下',top:'已达最高等级！',note:'踢毽子（제기차기）是韩国传统游戏，毽子用纸或布包住铜钱，再加上彩色的穗子。'},
-ko:{name:'제기차기',tag:'제기를 떨어뜨리지 말고 계속 차요',start:'시작',h1:'제기를 톡 눌러서 차올려요',h2:'왼쪽을 누르면 오른쪽으로, 오른쪽을 누르면 왼쪽으로 가요',h3:'한가운데를 누르면 딱 맞는 킥',over:'떨어졌다!',best:'최고 기록: {n}',rec:'신기록!',retry:'다시',more:'다른 게임',perfect:'딱!',wind:'바람이다!',ranks:['동네 꼬마','골목대장','제기 고수','민속촌 명인','전설의 제기왕'],next:'다음 등급까지 {n}번',top:'최고 등급 달성!',note:'제기차기는 한국의 전통 놀이예요. 제기는 엽전을 종이나 천으로 싸고 알록달록한 술을 단 거예요.'}};
+en:{name:'Jegi Kick',tag:'Keep the Korean shuttlecock in the air',start:'Start',h1:'When the jegi drops into the glowing circle at the foot, tap anywhere',h2:'Kick it right in the middle of the circle for a perfect',h3:'From 15 kicks the wind starts to blow',over:'It hit the ground!',best:'Best: {n}',rec:'New record!',retry:'Again',more:'More games',perfect:'Perfect!',wind:'Wind!',ranks:['Neighbourhood kid','Alley champion','Jegi pro','Folk-village master','Legendary Jegi King'],next:'{n} more to the next rank',top:'Top rank reached!',note:'Jegichagi is a traditional Korean game. A jegi is a coin wrapped in paper or cloth with a colourful tail.'},
+ja:{name:'チェギ蹴り',tag:'韓国の羽根を落とさず蹴り続けよう',start:'スタート',h1:'足元の光る円にチェギが入ったら、画面のどこでもタップ',h2:'円のまん中で蹴るとぴったりキック',h3:'15回を超えると風が吹く',over:'落ちちゃった！',best:'ベスト：{n}',rec:'新記録！',retry:'もう一回',more:'ほかのゲーム',perfect:'ぴったり！',wind:'風だ！',ranks:['近所の子ども','路地の大将','チェギの達人','民俗村の名人','伝説のチェギ王'],next:'次のランクまであと{n}回',top:'最高ランク達成！',note:'チェギチャギは韓国の伝統的な遊び。チェギは穴あき銭を紙や布で包み、カラフルな房をつけたものです。'},
+zh:{name:'踢毽子',tag:'别让韩国毽子落地',start:'开始',h1:'毽子落进脚边的发光圆圈时，点屏幕任意位置',h2:'在圆圈正中间踢是完美一踢',h3:'超过15下会开始刮风',over:'掉地上了！',best:'最高：{n}',rec:'新纪录！',retry:'再来',more:'更多游戏',perfect:'完美！',wind:'起风了！',ranks:['小区小朋友','胡同小霸王','毽子高手','民俗村名人','传说中的毽子王'],next:'距离下一级还差{n}下',top:'已达最高等级！',note:'踢毽子（제기차기）是韩国传统游戏，毽子用纸或布包住铜钱，再加上彩色的穗子。'},
+ko:{name:'제기차기',tag:'제기를 떨어뜨리지 말고 계속 차요',start:'시작',h1:'제기가 발 앞 빛나는 원에 들어오면 화면 아무 데나 눌러요',h2:'원 한가운데서 차면 딱 맞는 킥',h3:'15번이 넘으면 바람이 불어요',over:'떨어졌다!',best:'최고 기록: {n}',rec:'신기록!',retry:'다시',more:'다른 게임',perfect:'딱!',wind:'바람이다!',ranks:['동네 꼬마','골목대장','제기 고수','민속촌 명인','전설의 제기왕'],next:'다음 등급까지 {n}번',top:'최고 등급 달성!',note:'제기차기는 한국의 전통 놀이예요. 제기는 엽전을 종이나 천으로 싸고 알록달록한 술을 단 거예요.'}};
 const RK=[0,10,25,50,100],rankOf=s=>RK.reduce((a,t,i)=>s>=t?i:a,0);
 const LK=['en','ja','zh','ko'],$=id=>document.getElementById(id);
 let lang=(navigator.language||'en').slice(0,2);if(!LK.includes(lang))lang='en';
@@ -148,14 +148,15 @@ function kid(x,kick,t,sad){
 /* ---------- game ---------- */
 let st='ready',j={x:0,y:0,vx:0,vy:0,r:0},kx=0,kick=0,score=0,clock=0,wind=0,windT=0,pops=[],sparks=[],newRec=false,shake=0;
 function reset(){fit();j={x:W/2,y:H*.35,vx:0,vy:0,r:0};kx=W/2;kick=0;score=0;wind=0;windT=0;pops=[];sparks=[];newRec=false;$('score').textContent='0'}
-const grav=()=>(900+Math.min(score,80)*9)*U,hitR=()=>Math.max(30,58-score*.25)*U;
-function tap(px,py){
+const grav=()=>(800+Math.min(score,80)*8)*U,zoneR=()=>Math.max(44,66-score*.2)*U,sweetY=()=>GY-84*U,footX=()=>kx+10*U;
+const inZone=()=>Math.abs(j.y-sweetY())<zoneR()&&Math.abs(j.x-footX())<zoneR()*1.1;
+function tap(){
   if(st!=='play')return;
-  const dx=px-j.x,dy=py-j.y,d=Math.hypot(dx,dy),R=hitR();
-  if(d>R*1.25)return;
-  const perfect=d<R*.35;
-  j.vy=-(620+Math.min(score,60)*3)*U*(perfect?1.08:1);j.vx=Math.max(-260,Math.min(260,-dx/R*240+(Math.random()-.5)*40))*U;
-  kick=1;score++;$('score').textContent=score;
+  kick=1;
+  if(!inZone()){snd(160,.06,'square',.03);return}
+  const perfect=Math.abs(j.y-sweetY())<18*U;
+  j.vy=-(600+Math.min(score,60)*3)*U*(perfect?1.06:1);j.vx=(Math.random()-.5)*170*U+(W/2-j.x)*.35;
+  score++;$('score').textContent=score;
   if(perfect){pops.push({t:tr('perfect'),x:j.x,y:j.y-30*U,a:1});for(let i=0;i<10;i++)sparks.push({x:j.x,y:j.y,vx:(Math.random()-.5)*300*U,vy:(Math.random()-.8)*300*U,t:.5,c:TASSEL[i%5]});snd(990,.08,'triangle',.07)}
   else snd(620+Math.min(score,30)*12,.07,'triangle',.06);
   const ri=RK.indexOf(score);if(ri>0){pops.push({t:T[lang].ranks[ri],x:W/2,y:H*.3,a:1.5,big:1});shake=.2;setTimeout(()=>snd(1175,.2,'triangle',.08),90)}
@@ -179,10 +180,10 @@ function frame(now){
     if(j.y<60*U&&j.vy<0){j.vy*=.5}
     if(j.y>GY-6*U){j.y=GY-6*U;over()}
   }else if(st==='ready'){j.x=W/2+Math.sin(clock*1.5)*40*U;j.y=H*.4+Math.sin(clock*3)*20*U}
-  kx+=(Math.max(40*U,Math.min(W-40*U,j.x-14*U))-kx)*Math.min(1,dt*(st==='play'?5:2));kick=Math.max(0,kick-dt*5);shake=Math.max(0,shake-dt);
+  {const tx=Math.max(40*U,Math.min(W-40*U,j.x-10*U)),mx=(st==='play'?560:200)*U*dt;kx+=Math.max(-mx,Math.min(mx,tx-kx))}kick=Math.max(0,kick-dt*5);shake=Math.max(0,shake-dt);
   ctx.save();if(shake>0)ctx.translate((Math.random()-.5)*8*U*shake,(Math.random()-.5)*8*U*shake);
   scene(clock);kid(kx,kick,clock,st==='over');
-  if(st==='play'){const R=hitR();ctx.strokeStyle=`rgba(255,255,255,${.25+.15*Math.sin(clock*8)})`;ctx.lineWidth=2*U;ctx.setLineDash([4*U,5*U]);ctx.beginPath();ctx.arc(j.x,j.y,R,0,7);ctx.stroke();ctx.setLineDash([])}
+  if(st==='play'||st==='ready'){const R=zoneR(),on=inZone()&&st==='play';ctx.fillStyle=on?'rgba(255,213,74,.28)':'rgba(255,255,255,.12)';ctx.strokeStyle=on?'#ffd54a':'rgba(255,255,255,.7)';ctx.lineWidth=(on?4:2.5)*U;ctx.setLineDash(on?[]:[6*U,6*U]);ctx.beginPath();ctx.arc(footX(),sweetY(),R,0,7);ctx.fill();ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=on?'#ffd54a':'rgba(255,255,255,.6)';ctx.beginPath();ctx.arc(footX(),sweetY(),4*U,0,7);ctx.fill()}
   jegiDraw(j.x,j.y,j.r,clock);
   for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.t-=dt;s.vy+=600*U*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;ctx.fillStyle=s.c;ctx.fillRect(s.x,s.y,5*U,5*U);if(s.t<0)sparks.splice(i,1)}
   for(let i=pops.length-1;i>=0;i--){const p=pops[i];p.y-=36*U*dt;p.a-=dt*.8;ctx.globalAlpha=Math.max(0,Math.min(1,p.a));ctx.fillStyle=p.big?'#ffd54a':'#fff';ctx.strokeStyle='#0006';ctx.lineWidth=4*U;ctx.font=`${(p.big?32:24)*U}px "Black Han Sans",sans-serif`;ctx.textAlign='center';ctx.strokeText(p.t,p.x,p.y);ctx.fillText(p.t,p.x,p.y);ctx.globalAlpha=1;if(p.a<=0)pops.splice(i,1)}
@@ -190,8 +191,8 @@ function frame(now){
 }
 
 /* ---------- input & ui ---------- */
-box.addEventListener('pointerdown',e=>{if(e.target.closest('button,a'))return;if(st!=='play')return;e.preventDefault();const r=box.getBoundingClientRect();tap(e.clientX-r.left,e.clientY-r.top)});
-addEventListener('keydown',e=>{if((e.code==='Space'||e.key==='Enter')&&st==='play'){e.preventDefault();tap(j.x+(Math.random()-.5)*10*U,j.y)}});
+box.addEventListener('pointerdown',e=>{if(e.target.closest('button,a'))return;if(st!=='play')return;e.preventDefault();tap()});
+addEventListener('keydown',e=>{if((e.code==='Space'||e.key==='Enter')&&st==='play'){e.preventDefault();tap()}});
 function ui(){
   document.documentElement.lang=lang==='zh'?'zh-CN':lang;document.title=T[lang].name;
   $('tag').textContent=tr('tag');
@@ -199,7 +200,7 @@ function ui(){
   $('sTitle').textContent=tr('name');$('sSteps').innerHTML=['h1','h2','h3'].map(k=>`<li>${tr(k)}</li>`).join('');
   $('play').textContent=tr('start');$('retry').textContent=tr('retry');$('more').textContent=tr('more');
   $('best').textContent=save.best?tr('best',{n:save.best}):'';
-  $('how').innerHTML=[['TAP','h1'],['← →','h2'],['★','h3']].map(([h,k])=>`<div><b>${h}</b><p>${tr(k)}</p></div>`).join('');
+  $('how').innerHTML=[['TAP','h1'],['★','h2'],['≈','h3']].map(([h,k])=>`<div><b>${h}</b><p>${tr(k)}</p></div>`).join('');
   $('note').textContent=tr('note');if(st==='over')fillOver();
 }
 $('langs').onclick=e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.l;save.lang=lang;store();ui()};
