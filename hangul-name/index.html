@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hangul Name Puzzle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&family=Nanum+Myeongjo:wght@800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, crafted, a small calligraphy lesson with a souvenir at the end
+   IDEA: a calligraphy desk: hanji paper, ink stone, a red name seal (dojang)
+   PICTURE: the name blocks being assembled from jamo pieces, then a stamped name card
+   COLOUR+TYPE: ink black, hanji cream, seal red, pine green accent; Nanum Myeongjo for the name, Black Han Sans for UI, Gowun Dodum body
+   LAYOUT: brand and language row, the 9:16 desk, three short how-to cards */
+:root{color-scheme:dark;--bg:#14171d;--ink:#f7f1e3;--hanji:#f6efdf;--seal:#c8302a;--pine:#2f6b4f;--panel:#232833;--dark:#1d1a17}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+button,a,input{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #e8b04a;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:14px max(4vw,14px) 12px;max-width:760px;margin:auto}
+.brand{font:400 clamp(26px,6.5vw,40px)/1.05 "Black Han Sans",sans-serif;margin:0;white-space:nowrap}
+.brand span{color:var(--seal)}
+.tag{margin:4px 0 0;opacity:.8;font-size:14px}
+.langs{display:flex;flex-wrap:wrap;gap:6px}
+.langs button{white-space:nowrap;min-height:40px;padding:0 12px;border-radius:20px;border:1px solid #ffffff33;background:transparent;font-size:14px}
+.langs button[aria-pressed=true]{background:var(--hanji);color:var(--dark);border-color:var(--hanji)}
+</style>
+<header class="top"><div><h1 class="brand">한글 <span>NAME</span></h1><p class="tag" id="tag"></p></div><nav class="langs" id="langs" aria-label="Language"></nav></header>
+
+<style>
+.cab{display:flex;justify-content:center;padding:6px 12px 0}
+#stage{position:relative;width:min(100%,calc(80vh*9/16),460px);aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:linear-gradient(#2a2622,#1d1a17);box-shadow:0 0 0 3px var(--hanji),0 0 0 7px var(--seal),0 18px 50px #000a;display:flex;flex-direction:column;padding:10px;gap:8px;user-select:none;-webkit-user-select:none}
+.hud{display:flex;gap:8px;align-items:center}
+.pill{background:#0007;border-radius:14px;padding:5px 12px;font:16px "Black Han Sans",sans-serif;white-space:nowrap}
+.pill small{font:13px "Gowun Dodum",sans-serif;opacity:.8;margin-inline-end:6px}
+#who{flex:1;font:400 17px "Black Han Sans",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mute{border:0;background:#0007;border-radius:50%;width:44px;height:44px;font-size:18px;flex:none}
+.paper{background:var(--hanji);color:var(--dark);border-radius:16px;padding:12px 10px;box-shadow:inset 0 0 30px #c9b88a55}
+.target{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.blk{width:clamp(44px,13vw,62px);aspect-ratio:1;border-radius:10px;display:grid;place-items:center;position:relative;border:2px dashed #c9b88a;font:800 clamp(30px,9vw,44px)/1 "Nanum Myeongjo",serif}
+.blk .gh{position:absolute;inset:0;display:grid;place-items:center;color:#d9cba8}
+.blk .now{position:relative;color:var(--dark)}
+.blk.cur{border-style:solid;border-color:var(--seal);background:#fff8ea}
+.blk.done{border:2px solid var(--pine);background:#eef5ee}
+.sp{width:14px}
+.build{display:flex;align-items:center;justify-content:center;gap:10px}
+.slot{width:clamp(54px,16vw,72px);aspect-ratio:1;border-radius:12px;border:2px dashed #ffffff40;display:grid;place-items:center;font:800 clamp(32px,10vw,46px)/1 "Nanum Myeongjo",serif;color:#ffffff38;position:relative}
+.slot.need{border-color:#e8b04a;color:#e8b04a66;animation:breath 1.2s infinite}
+@keyframes breath{50%{border-color:#e8b04a55}}
+.slot.ok{border-style:solid;border-color:var(--pine);color:var(--hanji)}
+.slot small{position:absolute;bottom:3px;font:12px "Gowun Dodum",sans-serif;opacity:.9}
+.slot.x{opacity:.25}
+.plus{opacity:.5;font-size:20px}
+.hint{text-align:center;font-size:14px;opacity:.85;margin:0}
+.tiles{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:66px;gap:8px;align-content:center;overflow:auto}
+.tl{border:0;border-radius:12px;background:var(--hanji);color:var(--dark);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;box-shadow:0 3px 0 #b9a77c;min-height:54px}
+.tl b{font:800 28px/1 "Nanum Myeongjo",serif}
+.tl small{font-size:12px;opacity:.7;margin-top:2px}
+.tl.bad{animation:shake .35s;background:#f2c1bb}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.tl.gone{visibility:hidden}
+.ov{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px 16px;background:#1d1a17f2;overflow:auto}
+.ov.on{display:flex}
+.ov h2{font:400 30px/1.1 "Black Han Sans",sans-serif;margin:0 0 8px}
+.steps{list-style:none;padding:0;margin:0 0 12px;font-size:15px}.steps li{margin:3px 0}
+.field{display:flex;gap:6px;width:100%;max-width:340px}
+.field input{flex:1;min-height:52px;border-radius:14px;border:2px solid #ffffff40;background:#0007;padding:0 14px;font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0 0;max-width:340px;font-size:14px}
+.chips span{opacity:.75;align-self:center}
+.chips button{min-height:38px;border-radius:19px;border:1px solid #ffffff40;background:transparent;padding:0 12px}
+.err{color:#ff9a8a;min-height:22px;margin:8px 0 0;font-size:14px}
+.cands{display:flex;flex-direction:column;gap:8px;width:100%;max-width:340px;margin-top:6px}
+.cand{border:2px solid #ffffff30;background:var(--hanji);color:var(--dark);border-radius:14px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:start}
+.cand b{font:800 30px/1.2 "Nanum Myeongjo",serif}
+.cand small{font-size:13px;opacity:.75}
+.cand[aria-pressed=true]{border-color:var(--seal);box-shadow:0 0 0 3px var(--seal)}
+.row{display:flex;gap:8px;margin-top:14px;width:100%;max-width:340px}
+.btn{flex:1;min-height:52px;border-radius:14px;border:0;padding:0 14px;background:var(--panel);font:400 18px "Black Han Sans",sans-serif;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.go{background:var(--seal);box-shadow:0 4px 0 #7a1a16;font-size:20px}
+.card{position:relative;background:var(--hanji);color:var(--dark);border-radius:16px;padding:22px 18px 18px;width:100%;max-width:340px;box-shadow:0 10px 30px #0008,inset 0 0 40px #c9b88a66}
+.card .lbl{font-size:14px;opacity:.75}
+.card .hn{font:800 clamp(44px,14vw,64px)/1.15 "Nanum Myeongjo",serif;margin:8px 0 4px;word-break:keep-all}
+.card .ln{font:400 20px "Black Han Sans",sans-serif}
+.card .ro{font-size:15px;opacity:.8;margin-top:2px}
+.seal{position:absolute;right:14px;top:14px;width:54px;height:54px;border:3px solid var(--seal);border-radius:8px;color:var(--seal);display:grid;place-items:center;font:800 15px/1.05 "Nanum Myeongjo",serif;transform:rotate(-8deg);opacity:.9;padding:2px;text-align:center;word-break:break-all}
+.stars{font:400 26px "Black Han Sans",sans-serif;color:#e8b04a;letter-spacing:4px;margin-top:8px}
+.meta{font-size:14px;opacity:.85}
+.keep{font-size:14px;opacity:.85;margin:10px 0 0}
+@media (max-width:600px),(pointer:coarse) and (max-height:600px){
+  .top{flex-wrap:nowrap;padding:6px 10px;gap:8px;height:52px}
+  .brand{font-size:22px}.tag{display:none}
+  .langs{flex-wrap:nowrap;gap:4px}.langs button{min-height:36px;padding:0 8px;font-size:13px}
+  .cab{padding:0 4px}
+  #stage{width:100%;aspect-ratio:auto;height:calc(100vh - 58px);height:calc(100dvh - 58px);border-radius:14px;box-shadow:0 0 0 2px var(--hanji),0 0 0 4px var(--seal);padding:8px}
+}
+</style>
+<main class="cab"><div id="stage">
+<div class="hud"><span id="who"></span><span class="pill"><small id="lM"></small><span id="miss">0</span></span><span class="pill"><small id="lT"></small><span id="time">0.0</span></span><button id="mute" aria-label="Sound on or off">♪</button></div>
+<div class="paper"><div class="target" id="target"></div></div>
+<div class="build" id="build"></div>
+<p class="hint" id="hint"></p>
+<div class="tiles" id="tiles"></div>
+
+<div class="ov on" id="start"><h2 id="sTitle"></h2><ul class="steps" id="sSteps"></ul>
+<form class="field" id="form"><input id="name" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="30" aria-label="Your name"><button class="btn go" id="make" style="flex:none;padding:0 16px"></button></form>
+<p class="err" id="err" aria-live="polite"></p>
+<div class="cands" id="cands"></div>
+<div class="row" id="goRow" hidden><button class="btn go" id="startP"></button></div>
+<div class="chips" id="chips"></div></div>
+
+<div class="ov" id="over"><div class="card"><div class="seal" id="seal"></div><div class="lbl" id="cLbl"></div><div class="hn" id="cHn"></div><div class="ln" id="cLn"></div><div class="ro" id="cRo"></div><div class="stars" id="cStars"></div><div class="meta" id="cMeta"></div></div>
+<p class="keep" id="cKeep"></p><div class="row"><a class="btn" id="more" href="../yut-mini/"></a><button class="btn go" id="again"></button></div></div>
+</div></main>
+
+<style>
+.how{max-width:760px;margin:auto;padding:26px max(4vw,14px) 18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.how div{background:var(--panel);border-radius:16px;padding:14px 16px}
+.how b{display:block;font:800 26px "Nanum Myeongjo",serif;color:#e8b04a}
+.how p{margin:4px 0 0}
+@media(max-width:600px){.how{grid-template-columns:1fr}}
+.note{text-align:center;opacity:.7;font-size:13px;margin:0 auto;padding:0 16px 30px;max-width:760px}
+</style>
+<section class="how" id="how"></section>
+<p class="note" id="note"></p>
+
+<script>
+{
+/* ---------- Hangul name converter: dictionary, Japanese romaji/kana, Chinese pinyin, English rules ---------- */
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'.split('');
+const JUNG='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'.split('');
+const JONG=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+const comp=(c,v,j='')=>String.fromCharCode(0xAC00+(CHO.indexOf(c)*21+JUNG.indexOf(v))*28+JONG.indexOf(j));
+const decomp=ch=>{const k=ch.charCodeAt(0)-0xAC00;if(k<0||k>11171)return null;return[CHO[Math.floor(k/588)],JUNG[Math.floor(k%588/28)],JONG[k%28]]};
+const build=sy=>sy.map(s=>comp(s.c,s.v,s.j||'')).join('');
+
+const DICT={james:'제임스',john:'존',michael:'마이클',david:'데이비드',robert:'로버트',william:'윌리엄',richard:'리처드',joseph:'조지프',thomas:'토머스',daniel:'대니얼',matthew:'매튜',anthony:'앤서니',mark:'마크',paul:'폴',steven:'스티븐',stephen:'스티븐',andrew:'앤드루',joshua:'조슈아',kevin:'케빈',brian:'브라이언',ryan:'라이언',jacob:'제이콥',nicholas:'니콜라스',eric:'에릭',adam:'애덤',jack:'잭',henry:'헨리',peter:'피터',sam:'샘',alex:'알렉스',ben:'벤',chris:'크리스',tom:'톰',mike:'마이크',max:'맥스',lucas:'루카스',ethan:'이선',mason:'메이슨',logan:'로건',oliver:'올리버',noah:'노아',liam:'리암',leo:'레오',jake:'제이크',luke:'루크',owen:'오언',dylan:'딜런',nathan:'네이선',aaron:'에런',tyler:'타일러',justin:'저스틴',brandon:'브랜던',jason:'제이슨',scott:'스콧',george:'조지',edward:'에드워드',charles:'찰스',frank:'프랭크',patrick:'패트릭',sean:'숀',kyle:'카일',jordan:'조던',austin:'오스틴',carlos:'카를로스',luis:'루이스',jose:'호세',juan:'후안',pedro:'페드로',miguel:'미겔',mary:'메리',emma:'엠마',olivia:'올리비아',ava:'에이바',sophia:'소피아',isabella:'이사벨라',mia:'미아',emily:'에밀리',charlotte:'샬럿',amelia:'아멜리아',harper:'하퍼',ella:'엘라',grace:'그레이스',chloe:'클로이',lily:'릴리',zoe:'조이',hannah:'한나',sarah:'사라',anna:'안나',jessica:'제시카',jennifer:'제니퍼',linda:'린다',elizabeth:'엘리자베스',susan:'수전',karen:'캐런',lisa:'리사',nancy:'낸시',laura:'로라',rachel:'레이철',megan:'메건',amy:'에이미',kate:'케이트',katie:'케이티',lucy:'루시',julia:'줄리아',alice:'앨리스',ashley:'애슐리',nicole:'니콜',samantha:'사만다',natalie:'내털리',victoria:'빅토리아',maria:'마리아',sofia:'소피아',ellie:'엘리',ruby:'루비',rose:'로즈',eva:'에바',nora:'노라',stella:'스텔라',hazel:'헤이즐',violet:'바이올렛',aria:'아리아',layla:'레일라',scarlett:'스칼릿',madison:'매디슨',abigail:'애비게일',avery:'에이버리',evelyn:'에벌린',jenny:'제니',amanda:'아만다',michelle:'미셸',stephanie:'스테파니',melissa:'멜리사',kelly:'켈리',taylor:'테일러',sophie:'소피',claire:'클레어',mila:'밀라',luna:'루나',maya:'마야',leah:'리아',jane:'제인',anne:'앤',ann:'앤',tony:'토니',bob:'밥',bill:'빌',joe:'조',dan:'댄',nick:'닉',matt:'맷',josh:'조시',will:'윌',harry:'해리',charlie:'찰리',jimmy:'지미',kim:'킴',lee:'리',smith:'스미스',zachary:'재커리',gabriel:'가브리엘',isaac:'아이작',christopher:'크리스토퍼',benjamin:'벤저민',elena:'엘레나',marco:'마르코',carmen:'카르멘',omar:'오마르',fatima:'파티마',jean:'장',pierre:'피에르',hugo:'휴고',diego:'디에고',priya:'프리야',arjun:'아르준',ahmed:'아흐메드',lars:'라르스',oscar:'오스카',felix:'펠릭스',sophie:'소피',lucia:'루시아',mateo:'마테오',santiago:'산티아고',valentina:'발렌티나',camila:'카밀라',noel:'노엘',ivan:'이반',anastasia:'아나스타시아',dmitri:'드미트리',hans:'한스',klaus:'클라우스',marie:'마리',julie:'쥘리',louis:'루이',brown:'브라운',johnson:'존슨',miller:'밀러',wilson:'윌슨'};
+
+/* Japanese romaji (Korean standard notation: voiceless k/t/ch soften word-initially) */
+const JV={a:'ㅏ',i:'ㅣ',u:'ㅜ',e:'ㅔ',o:'ㅗ'},JY={a:'ㅑ',u:'ㅠ',o:'ㅛ',e:'ㅖ'};
+const JC={k:'ㅋ',g:'ㄱ',s:'ㅅ',z:'ㅈ',t:'ㅌ',d:'ㄷ',n:'ㄴ',h:'ㅎ',f:'ㅎ',b:'ㅂ',p:'ㅍ',m:'ㅁ',r:'ㄹ',j:'ㅈ',ch:'ㅊ',sh:'ㅅ',ts:'ㅊ',y:'ㅇ',w:'ㅇ',v:'ㅂ'};
+function romaji(w){
+  const sy=[];let i=0;
+  const soft=c=>sy.length?c:({'ㅋ':'ㄱ','ㅌ':'ㄷ','ㅊ':'ㅈ'}[c]||c);
+  while(i<w.length){
+    const r=w.slice(i);let m;
+    if(r[0]==='n'&&(r.length===1||!/[aiueoy]/.test(r[1]))){if(!sy.length)return null;sy[sy.length-1].j='ㄴ';i++;continue}
+    if(r.length>1&&r[0]===r[1]&&/[kstpcg]/.test(r[0])){if(!sy.length)return null;sy[sy.length-1].j='ㅅ';i++;continue}
+    if(r.startsWith('tch')){if(!sy.length)return null;sy[sy.length-1].j='ㅅ';i++;continue}
+    if(m=r.match(/^(ch|sh|ts|ky|gy|ny|hy|by|py|my|ry|j)?([aiueo])/)||r.match(/^([kgsztdnhfbpmrywv])([aiueo])/)||r.match(/^()([aiueo])/)){
+      const c=m[1]||'',v=m[2];let cj,vj;
+      if(c===''){cj='ㅇ';vj=JV[v]}
+      else if(c.length===2&&c[1]==='y'){cj=JC[c[0]];vj=JY[v]||JV[v];if(v==='i')return null}
+      else if(c==='sh'){cj='ㅅ';vj=v==='i'?'ㅣ':JY[v]||JV[v]}
+      else if(c==='ch'||c==='j'){cj=c==='j'?'ㅈ':'ㅊ';vj=JV[v]}
+      else if(c==='ts'){if(v!=='u')return null;cj='ㅆ';vj='ㅡ'}
+      else if(c==='y'){if(!JY[v])return null;cj='ㅇ';vj=JY[v]}
+      else if(c==='w'){if(v!=='a'&&v!=='o')return null;cj='ㅇ';vj=v==='a'?'ㅘ':'ㅗ'}
+      else{cj=JC[c];vj=JV[v];if((c==='s'||c==='z')&&v==='u')vj='ㅡ';if(c==='s'&&v==='i')vj='ㅣ';if(c==='t'&&(v==='i'||v==='u'))return null;if(c==='h'&&v==='u')return null}
+      if(c==='f'&&v!=='u')return null;
+      if(sy.length&&!sy[sy.length-1].j&&cj==='ㅇ'&&vj==='ㅜ'&&/[ㅗㅜ]/.test(sy[sy.length-1].v)){i+=m[0].length;continue}/* long vowels ou/uu */
+      sy.push({c:soft(cj),v:vj,j:''});i+=m[0].length;continue;
+    }
+    return null;
+  }
+  return sy.length?sy:null;
+}
+const KANA={'あ':'a','い':'i','う':'u','え':'e','お':'o','か':'ka','き':'ki','く':'ku','け':'ke','こ':'ko','が':'ga','ぎ':'gi','ぐ':'gu','げ':'ge','ご':'go','さ':'sa','し':'shi','す':'su','せ':'se','そ':'so','ざ':'za','じ':'ji','ず':'zu','ぜ':'ze','ぞ':'zo','た':'ta','ち':'chi','つ':'tsu','て':'te','と':'to','だ':'da','ぢ':'ji','づ':'zu','で':'de','ど':'do','な':'na','に':'ni','ぬ':'nu','ね':'ne','の':'no','は':'ha','ひ':'hi','ふ':'fu','へ':'he','ほ':'ho','ば':'ba','び':'bi','ぶ':'bu','べ':'be','ぼ':'bo','ぱ':'pa','ぴ':'pi','ぷ':'pu','ぺ':'pe','ぽ':'po','ま':'ma','み':'mi','む':'mu','め':'me','も':'mo','や':'ya','ゆ':'yu','よ':'yo','ら':'ra','り':'ri','る':'ru','れ':'re','ろ':'ro','わ':'wa','を':'o','ん':'n'};
+const SMALL={'ゃ':'ya','ゅ':'yu','ょ':'yo'};
+function kanaToRomaji(s){
+  s=s.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/ー/g,'');
+  let out='';
+  for(let i=0;i<s.length;i++){const c=s[i],n=s[i+1];
+    if(c==='っ'){const nx=KANA[n];out+=nx?nx[0]:'';continue}
+    if(SMALL[n]&&KANA[c]){const b=KANA[c];out+=(b==='shi'?'sh':b==='chi'?'ch':b==='ji'?'j':b[0]+'y')+SMALL[n].slice(1);i++;continue}
+    if(KANA[c])out+=KANA[c];else return null}
+  return out;
+}
+
+/* Chinese pinyin (Korean standard notation) */
+const PI={b:'ㅂ',p:'ㅍ',m:'ㅁ',f:'ㅍ',d:'ㄷ',t:'ㅌ',n:'ㄴ',l:'ㄹ',g:'ㄱ',k:'ㅋ',h:'ㅎ',j:'ㅈ',q:'ㅊ',x:'ㅅ',zh:'ㅈ',ch:'ㅊ',sh:'ㅅ',r:'ㄹ',z:'ㅉ',c:'ㅊ',s:'ㅆ'};
+const PF={a:[['ㅏ']],o:[['ㅗ']],e:[['ㅓ']],ai:[['ㅏ'],['ㅣ']],ei:[['ㅔ'],['ㅣ']],ao:[['ㅏ'],['ㅗ']],ou:[['ㅓ'],['ㅜ']],an:[['ㅏ','ㄴ']],en:[['ㅓ','ㄴ']],ang:[['ㅏ','ㅇ']],eng:[['ㅓ','ㅇ']],ong:[['ㅜ','ㅇ']],i:[['ㅣ']],ia:[['ㅑ']],ie:[['ㅖ']],iao:[['ㅑ'],['ㅗ']],iu:[['ㅠ']],ian:[['ㅖ','ㄴ']],in:[['ㅣ','ㄴ']],iang:[['ㅑ','ㅇ']],ing:[['ㅣ','ㅇ']],iong:[['ㅠ','ㅇ']],u:[['ㅜ']],ua:[['ㅘ']],uo:[['ㅝ']],uai:[['ㅘ'],['ㅣ']],ui:[['ㅜ'],['ㅣ']],uan:[['ㅘ','ㄴ']],un:[['ㅜ','ㄴ']],uang:[['ㅘ','ㅇ']],v:[['ㅟ']],ve:[['ㅞ']],ue:[['ㅞ']],er:[['ㅓ','ㄹ']]};
+const PY={a:[['ㅑ']],e:[['ㅖ']],ao:[['ㅑ'],['ㅗ']],ou:[['ㅠ']],an:[['ㅖ','ㄴ']],in:[['ㅣ','ㄴ']],ang:[['ㅑ','ㅇ']],ing:[['ㅣ','ㅇ']],ong:[['ㅠ','ㅇ']],u:[['ㅟ']],ue:[['ㅞ']],uan:[['ㅟ'],['ㅏ','ㄴ']],un:[['ㅟ','ㄴ']],i:[['ㅣ']]};
+const PW={a:[['ㅘ']],o:[['ㅝ']],ai:[['ㅘ'],['ㅣ']],ei:[['ㅞ'],['ㅣ']],an:[['ㅘ','ㄴ']],en:[['ㅝ','ㄴ']],ang:[['ㅘ','ㅇ']],eng:[['ㅝ','ㅇ']],u:[['ㅜ']]};
+const keysDesc=o=>Object.keys(o).sort((a,b)=>b.length-a.length);
+const PFK=keysDesc(PF),PYK=keysDesc(PY),PWK=keysDesc(PW);
+function pinyin(w){
+  w=w.replace(/ü/g,'v');const sy=[];let i=0;
+  while(i<w.length){
+    const r=w.slice(i);let ini='',tab=PF,keys=PFK;
+    const mi=r.match(/^(zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])/);
+    if(mi){ini=mi[1];if(ini==='y'){tab=PY;keys=PYK}else if(ini==='w'){tab=PW;keys=PWK}}
+    const rest=r.slice(ini.length);let fin=null;
+    for(const k of keys){if(rest.startsWith(k)){const after=rest[k.length];/* avoid stealing the next syllable's initial vowel: prefer a split that keeps parsing */fin=k;break}}
+    if(!fin)return null;
+    let parts=tab[fin].map(p=>p.slice());
+    const jqx=/^(j|q|x)$/.test(ini),retro=/^(zh|ch|sh|r|z|c|s)$/.test(ini);
+    if(fin==='i'&&retro)parts=[['ㅡ']];
+    if(jqx&&fin==='u')parts=[['ㅟ']];if(jqx&&fin==='un')parts=[['ㅟ','ㄴ']];if(jqx&&fin==='uan')parts=[['ㅟ'],['ㅏ','ㄴ']];if(jqx&&fin==='ue')parts=[['ㅞ']];
+    if(/^(j|q|zh|ch)$/.test(ini)){const s={'ㅑ':'ㅏ','ㅖ':'ㅔ','ㅠ':'ㅜ'};parts[0][0]=s[parts[0][0]]||parts[0][0]}
+    if(ini===''&&(sy.length||!/^(a|o|e|ai|ei|ao|ou|an|en|ang|eng|er)$/.test(fin)))return null;
+    const c0=ini===''||ini==='y'||ini==='w'?'ㅇ':PI[ini];
+    parts.forEach((p,k)=>sy.push({c:k?'ㅇ':c0,v:p[0],j:p[1]||''}));
+    i+=ini.length+fin.length;
+  }
+  return sy.length?sy:null;
+}
+/* if greedy fails (e.g. "xian"+"g..."), try backtracking via splitting at vowel-consonant edges */
+function pinyinAll(w){const a=pinyin(w);if(a)return a;
+  for(let k=w.length-1;k>1;k--){if(/^[aeiouv]/.test(w.slice(k)))continue;const l=pinyin(w.slice(0,k));if(l){const r=pinyin(w.slice(k));if(r)return l.concat(r)}}return null}
+
+/* English rules (rough phonetic fallback) */
+function english(w){
+  w=w.replace(/(.)\1+/g,(m,c)=>/[lmn]/.test(c)?c+c:c);
+  let magic=false;const mm=w.match(/^(.*[^aeiou])?([aeiou])([^aeiouywx])e$/);if(mm&&w.length>3){magic=true;w=w.slice(0,-1)}
+  const toks=w.match(/(tch|ch|sh|th|ph|ck|ng|qu|wh|kn|wr|gh|ee|ea|oo|ou|ow|ai|ay|ei|ey|ie|oa|au|aw|oi|oy|ue|[a-z])/g)||[];
+  const isV=t=>/^[aeiou]/.test(t)||(t==='y');
+  const sy=[];let pend=null;const lastVi=toks.map(isV).lastIndexOf(true);
+  const choOf={b:'ㅂ',c:'ㅋ',d:'ㄷ',f:'ㅍ',g:'ㄱ',h:'ㅎ',j:'ㅈ',k:'ㅋ',l:'ㄹ',m:'ㅁ',n:'ㄴ',p:'ㅍ',q:'ㅋ',r:'ㄹ',s:'ㅅ',t:'ㅌ',v:'ㅂ',x:'ㅅ',z:'ㅈ',ch:'ㅊ',tch:'ㅊ',sh:'ㅅ',th:'ㅅ',ph:'ㅍ',ck:'ㅋ',ng:'ㅇ',kn:'ㄴ',wr:'ㄹ',qu:'ㅋ',wh:'ㅇ',w:'ㅇ',y:'ㅇ'};
+  const flush=(c,next)=>{ /* consonant with no vowel after it */
+    const last=sy[sy.length-1];
+    const jm={n:'ㄴ',m:'ㅁ',ng:'ㅇ',l:'ㄹ',ck:'ㄱ',kn:'ㄴ'};
+    if(last&&!last.j&&jm[c]){last.j=jm[c];return}
+    if(c==='r'||c==='h'||c==='gh'||c==='w'||c==='y')return;
+    if(c==='x'){if(last&&!last.j)last.j='ㄱ';sy.push({c:'ㅅ',v:'ㅡ'});return}
+    const v=c==='sh'||c==='ch'||c==='j'||c==='tch'?'ㅣ':'ㅡ';
+    sy.push({c:choOf[c]||'ㅇ',v});
+  };
+  for(let i=0;i<toks.length;i++){
+    const t=toks[i],nx=toks[i+1],nx2=toks[i+2];
+    if(t==='y'&&nx&&isV(nx)&&nx!=='y'&&(i===0||isV(toks[i-1]))){if(pend)flush(pend);pend='y';continue}
+    if(t==='w'&&nx&&isV(nx)&&nx!=='y'){if(pend)flush(pend);pend='w';continue}
+    if(isV(t)){
+      let vs;
+      const rNext=nx==='r'&&(!nx2||!isV(nx2));
+      const V={a:['ㅏ'],e:['ㅔ'],i:['ㅣ'],o:['ㅗ'],u:['ㅜ'],y:['ㅣ'],ee:['ㅣ'],ea:['ㅣ'],ie:['ㅣ'],oo:['ㅜ'],ue:['ㅜ'],ou:['ㅜ'],ow:['ㅗ'],ai:['ㅔ','ㅣ'],ay:['ㅔ','ㅣ'],ei:['ㅔ','ㅣ'],ey:i===lastVi&&!nx?['ㅣ']:['ㅔ','ㅣ'],oa:['ㅗ'],au:['ㅗ'],aw:['ㅗ'],oi:['ㅗ','ㅣ'],oy:['ㅗ','ㅣ']};
+      vs=(V[t]||['ㅓ']).slice();
+      if(t==='u'&&nx&&!isV(nx)&&nx2&&!isV(nx2))vs=['ㅓ'];
+      if(rNext&&/^[eiu]$/.test(t))vs=['ㅓ'];
+      if(magic&&i===lastVi&&t.length===1){vs={a:['ㅔ','ㅣ'],i:['ㅏ','ㅣ'],o:['ㅗ'],u:['ㅠ'],e:['ㅣ']}[t]||vs}
+      let c='ㅇ';
+      if(pend){
+        if(pend==='y'){vs[0]={'ㅏ':'ㅑ','ㅔ':'ㅖ','ㅗ':'ㅛ','ㅜ':'ㅠ','ㅓ':'ㅕ'}[vs[0]]||vs[0]}
+        else if(pend==='w'||pend==='wh'||pend==='qu'){vs[0]={'ㅏ':'ㅘ','ㅔ':'ㅞ','ㅣ':'ㅟ','ㅗ':'ㅝ','ㅓ':'ㅝ'}[vs[0]]||vs[0];if(pend==='qu')c='ㅋ'}
+        else{
+          let p=pend;if(p==='ch'&&i>1&&false){}if(p==='c'&&/^[eiy]/.test(t))c='ㅅ';else if(p==='g'&&/^[eiy]/.test(t)&&i>1)c='ㅈ';else c=choOf[p]||'ㅇ';
+          if(p==='sh')vs[0]={'ㅏ':'ㅑ','ㅗ':'ㅛ','ㅜ':'ㅠ','ㅔ':'ㅖ','ㅓ':'ㅕ'}[vs[0]]||vs[0];
+          const last=sy[sy.length-1];if(p==='l'&&last&&!last.j)last.j='ㄹ';
+        }
+      }
+      if(c==='ㅇ'&&pend==='ng')c='ㅇ';
+      vs.forEach((v,k)=>sy.push({c:k?'ㅇ':c,v,j:''}));pend=null;
+      if(rNext)i++;
+      continue;
+    }
+    if(pend)flush(pend==='ch'&&/^[rl]$/.test(t)?'k':pend);
+    pend=t;
+  }
+  if(pend)flush(pend);
+  if(sy.length&&sy[0].c==='ㅇ'&&sy[0].v==='ㅡ')sy.shift();
+  return sy.length?sy:null;
+}
+
+/* returns list of candidate readings [{h:'사쿠라',src:'ja'}] */
+function toHangul(raw,pref){
+  raw=(raw||'').trim();if(!raw)return[];
+  if(/[가-힣]/.test(raw))return[{h:raw.replace(/[^가-힣 ]/g,'').trim(),src:'ko'}];
+  if(/[぀-ヿ]/.test(raw)){const r=kanaToRomaji(raw.replace(/\s+/g,''));if(r){const s=romaji(r);if(s)return[{h:build(s),src:'ja'}]}return[]}
+  const words=raw.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z\s]/g,' ').split(/\s+/).filter(Boolean).slice(0,3);
+  if(!words.length)return[];
+  const order=pref==='zh'?['dict','zh','ja','en']:pref==='ja'?['dict','ja','zh','en']:['dict','ja','zh','en'];
+  const fns={dict:w=>DICT[w]||null,ja:w=>{const s=romaji(w);return s?build(s):null},zh:w=>{const s=pinyinAll(w);return s?build(s):null},en:w=>{const s=english(w);return s?build(s):null}};
+  const cands=[];
+  for(const src of order){const parts=words.map(w=>DICT[w]||fns[src](w));if(parts.every(Boolean)){const h=parts.join(' ');if(!cands.some(c=>c.h===h))cands.push({h,src})}}
+  return cands;
+}
+if(typeof module!=='undefined')module.exports={toHangul,decomp,comp,romaji,pinyinAll,english};
+
+const T={
+en:{name:'Hangul Name Puzzle',tag:'See your name in Korean, then build it',ph:'Type your name',make:'Show',pick:'Which one sounds right?',startP:'Build my name',h1:'Type your name in English, Japanese or Chinese pinyin',h2:'Tap the pieces that match the faint shapes',h3:'Keep your Korean name card',find:'Tap the piece that matches the glowing shape',mistakes:'Misses',time:'Time',cardT:'Your name in Hangul',keep:'Screenshot this card to keep it',again:'Another name',more:'More games',try:'Try',bad:'Could not read that name. Please use Latin letters.',note:'King Sejong created Hangul in 1443. Every block is built from consonant and vowel pieces.',sound:'sounds like',parts:['first sound','vowel','last sound']},
+ja:{name:'ハングル名前パズル',tag:'自分の名前を韓国語で見て、組み立てよう',ph:'名前（ローマ字・かな）',make:'変換',pick:'どれが近い？',startP:'名前を組み立てる',h1:'名前をローマ字かかなで入力',h2:'うすい形と同じパーツをタップ',h3:'ハングルの名前カードを保存',find:'光っている形と同じパーツをタップ',mistakes:'ミス',time:'時間',cardT:'ハングルで書いたあなたの名前',keep:'スクショしてカードを保存しよう',again:'ほかの名前',more:'ほかのゲーム',try:'例',bad:'読めませんでした。ローマ字かかなで入力してね。',note:'ハングルは1443年に世宗大王が作った文字。1文字は子音と母音のパーツでできています。',sound:'読み',parts:['はじめの音','母音','終わりの音']},
+zh:{name:'韩文名字拼图',tag:'看看你的名字用韩文怎么写，再亲手拼出来',ph:'输入名字（拼音或英文）',make:'转换',pick:'哪个读音更像？',startP:'拼出我的名字',h1:'用拼音或英文输入你的名字',h2:'点击和浅色形状一样的字母块',h3:'保存你的韩文名字卡',find:'点击和发光形状一样的字母块',mistakes:'失误',time:'时间',cardT:'你的韩文名字',keep:'截图保存这张名字卡',again:'换个名字',more:'更多游戏',try:'试试',bad:'无法识别，请用拼音或英文字母输入。',note:'韩文由世宗大王于1443年创制，每个字都由辅音和元音组成。',sound:'读音',parts:['开头辅音','元音','收尾辅音']},
+ko:{name:'한글 이름 퍼즐',tag:'내 이름을 한글로 보고 직접 조립해요',ph:'이름을 입력하세요',make:'바꾸기',pick:'어느 발음이 가까워요?',startP:'이름 조립하기',h1:'영어·일본어·중국어 병음으로 이름을 넣어요',h2:'흐린 모양과 같은 조각을 눌러요',h3:'한글 이름 카드를 간직해요',find:'반짝이는 모양과 같은 조각을 눌러요',mistakes:'실수',time:'시간',cardT:'한글로 쓴 내 이름',keep:'카드를 캡처해서 간직하세요',again:'다른 이름',more:'다른 게임',try:'예시',bad:'이름을 읽지 못했어요. 로마자로 넣어 주세요.',note:'한글은 1443년 세종대왕이 만들었어요. 한 글자는 자음과 모음 조각으로 이루어져요.',sound:'발음',parts:['첫소리','모음','받침']}};
+const SAMPLES={en:['Emma','Liam','Olivia','Noah'],ja:['Sakura','Haruto','Yui','Ren'],zh:['Xiaoming','Wei','Li Na','Jun'],ko:['Emma','Sakura','Xiaoming','Liam']};
+const RC={'ㄱ':'g','ㄲ':'kk','ㄴ':'n','ㄷ':'d','ㄸ':'tt','ㄹ':'r','ㅁ':'m','ㅂ':'b','ㅃ':'pp','ㅅ':'s','ㅆ':'ss','ㅇ':'','ㅈ':'j','ㅉ':'jj','ㅊ':'ch','ㅋ':'k','ㅌ':'t','ㅍ':'p','ㅎ':'h'};
+const RV={'ㅏ':'a','ㅐ':'ae','ㅑ':'ya','ㅒ':'yae','ㅓ':'eo','ㅔ':'e','ㅕ':'yeo','ㅖ':'ye','ㅗ':'o','ㅘ':'wa','ㅙ':'wae','ㅚ':'oe','ㅛ':'yo','ㅜ':'u','ㅝ':'wo','ㅞ':'we','ㅟ':'wi','ㅠ':'yu','ㅡ':'eu','ㅢ':'ui','ㅣ':'i'};
+const RJ={'':'','ㄱ':'k','ㄴ':'n','ㄷ':'t','ㄹ':'l','ㅁ':'m','ㅂ':'p','ㅅ':'t','ㅇ':'ng','ㅈ':'t','ㅊ':'t','ㅋ':'k','ㅌ':'t','ㅍ':'p','ㅎ':'t'};
+const roman=ch=>{const d=decomp(ch);return d?RC[d[0]]+RV[d[1]]+RJ[d[2]]:''};
+const tileLbl=(j,role)=>role===0?(j==='ㅇ'?'(silent)':RC[j]):role===1?RV[j]:(RJ[j]||'');
+
+const LK=['en','ja','zh','ko'],$=id=>document.getElementById(id);
+let lang=(navigator.language||'en').slice(0,2);if(!LK.includes(lang))lang='en';
+let save={lang:null,names:[]};
+try{const v=JSON.parse(localStorage.getItem('hangulname1'));if(v)save=Object.assign(save,v)}catch(e){}
+if(LK.includes(save.lang))lang=save.lang;
+const store=()=>{try{localStorage.setItem('hangulname1',JSON.stringify(save))}catch(e){}};
+const tr=k=>T[lang][k];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let AC=null,mute=false;
+function snd(f,t=.09,type='square',v=.05){if(mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+t);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+t)}catch(e){}}
+
+/* ---------- name entry ---------- */
+let cands=[],chosen=0,latin='';
+function showCands(){
+  const box=$('cands');
+  if(!cands.length){box.innerHTML='';$('goRow').hidden=true;return}
+  box.innerHTML=(cands.length>1?`<p style="margin:0;font-size:14px;opacity:.85">${tr('pick')}</p>`:'')+cands.map((c,i)=>`<button class="cand" data-i="${i}" aria-pressed="${i===chosen}"><b>${esc(c.h)}</b><small>${tr('sound')}: ${esc([...c.h].map(ch=>ch===' '?' / ':roman(ch)).filter(Boolean).join('-'))}</small></button>`).join('');
+  $('goRow').hidden=false;
+}
+function convert(v){
+  latin=v.trim();cands=toHangul(latin,lang).filter(c=>c.h.replace(/ /g,'').length&&c.h.replace(/ /g,'').length<=8);chosen=0;
+  $('err').textContent=latin&&!cands.length?tr('bad'):'';showCands();if(cands.length)snd(520,.08,'triangle',.06);
+}
+$('form').addEventListener('submit',e=>{e.preventDefault();convert($('name').value)});
+$('cands').addEventListener('click',e=>{const b=e.target.closest('.cand');if(!b)return;chosen=+b.dataset.i;showCands()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('name').value=b.textContent;convert(b.textContent)});
+
+/* ---------- puzzle ---------- */
+let blocks=[],bi=0,pi=0,miss=0,t0=0,timer=null,elapsed=0,st='entry';
+const DECOY='ㄱㄴㄷㄹㅁㅂㅅㅈㅊㅋㅌㅍㅎㅏㅓㅗㅜㅡㅣㅑㅕㅛㅠㅐㅔ'.split('');
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function startPuzzle(){
+  const h=cands[chosen].h;blocks=[];
+  for(const ch of h){if(ch===' '){blocks.push(null);continue}const d=decomp(ch);if(d)blocks.push({ch,parts:d,got:0})}
+  bi=blocks.findIndex(b=>b);pi=0;miss=0;elapsed=0;t0=0;clearInterval(timer);
+  const pool=[];blocks.forEach(b=>{if(!b)return;b.parts.forEach((j,k)=>{if(j)pool.push({j,role:k})})});
+  const have=new Set(pool.map(p=>p.j));const dec=shuffle(DECOY.filter(j=>!have.has(j))).slice(0,Math.max(3,10-pool.length));
+  dec.forEach(j=>pool.push({j,role:'ㅏㅓㅗㅜㅡㅣㅑㅕㅛㅠㅐㅔ'.includes(j)?1:0,decoy:1}));
+  tiles=shuffle(pool).map((p,i)=>({...p,id:i,gone:false}));
+  $('who').textContent=latin;$('miss').textContent='0';$('time').textContent='0.0';
+  st='play';$('start').classList.remove('on');$('over').classList.remove('on');drawAll();snd(440,.1,'triangle',.06);
+}
+let tiles=[];
+const partsOf=b=>b.parts.map((j,k)=>({j,k})).filter(p=>p.j);
+function liveChar(b){const p=b.parts,g=b.got;if(g===0)return'';if(g===1)return p[0];return comp(p[0],p[1],g>=3?p[2]:'')}
+function drawAll(){
+  $('target').innerHTML=blocks.map((b,i)=>b?`<div class="blk${i===bi?' cur':''}${b.got===partsOf(b).length?' done':''}"><span class="gh">${b.ch}</span><span class="now">${liveChar(b)}</span></div>`:'<div class="sp"></div>').join('');
+  const b=blocks[bi];
+  if(!b)$('build').innerHTML='';
+  if(b){const ps=b.parts;$('build').innerHTML=[0,1,2].map(k=>{const j=ps[k];const cls=!j?'x':k<b.got?'ok':k===b.got?'need':'';return `${k?'<span class="plus">+</span>':''}<div class="slot ${cls}" aria-label="${tr('parts')[k]}">${j||'·'}<small>${j?(k<b.got?tileLbl(j,k):tr('parts')[k]):''}</small></div>`}).join('')}
+  $('hint').textContent=tr('find');
+  $('tiles').innerHTML=tiles.map(t=>`<button class="tl${t.gone?' gone':''}" data-id="${t.id}" ${t.gone?'tabindex="-1" aria-hidden="true"':''}><b>${t.j}</b><small>${esc(tileLbl(t.j,t.role)||'·')}</small></button>`).join('');
+}
+$('tiles').addEventListener('click',e=>{
+  const el=e.target.closest('.tl');if(!el||st!=='play')return;const t=tiles[+el.dataset.id];if(t.gone)return;
+  if(!t0){t0=performance.now();timer=setInterval(()=>{elapsed=(performance.now()-t0)/1000;$('time').textContent=elapsed.toFixed(1)},100)}
+  const b=blocks[bi],need=b.parts[b.got];
+  if(t.j===need){t.gone=true;b.got++;if(!b.parts[b.got])b.got=3;snd(500+b.got*120,.07,'triangle',.06);
+    if(b.got>=3||!b.parts[b.got]){b.got=3;snd(880,.12,'triangle',.07);bi=blocks.findIndex((x,i)=>i>bi&&x);if(bi<0){finish();return}}
+    drawAll();
+  }else{miss++;$('miss').textContent=miss;el.classList.remove('bad');void el.offsetWidth;el.classList.add('bad');snd(180,.12,'sawtooth',.04)}
+});
+function finish(){
+  clearInterval(timer);elapsed=t0?(performance.now()-t0)/1000:0;st='over';drawAll();
+  const h=cands[chosen].h;save.names=[h,...save.names.filter(n=>n!==h)].slice(0,8);store();
+  setTimeout(()=>{fillCard();$('over').classList.add('on');[523,659,784,1047].forEach((f,i)=>setTimeout(()=>snd(f,.18,'triangle',.07),i*110))},600);
+}
+function fillCard(){
+  const h=cands[chosen].h,stars=miss===0?3:miss<=2?2:1;
+  $('cLbl').textContent=tr('cardT');$('cHn').textContent=h;$('cLn').textContent=latin;
+  $('cRo').textContent=[...h].map(ch=>ch===' '?'/':roman(ch)).join(' · ');
+  $('cStars').textContent='★'.repeat(stars)+'☆'.repeat(3-stars);
+  $('cMeta').textContent=`${tr('time')} ${elapsed.toFixed(1)}s · ${tr('mistakes')} ${miss}`;
+  $('seal').textContent=h.replace(/ /g,'').slice(0,4);$('cKeep').textContent=tr('keep');
+}
+$('startP').onclick=()=>{if(cands.length)startPuzzle()};
+$('again').onclick=()=>{st='entry';$('over').classList.remove('on');$('start').classList.add('on');$('name').value='';cands=[];showCands();$('err').textContent='';$('name').focus()};
+
+function ui(){
+  document.documentElement.lang=lang==='zh'?'zh-CN':lang;document.title=T[lang].name;
+  $('tag').textContent=tr('tag');
+  $('langs').innerHTML=[['en','EN'],['ja','日本語'],['zh','中文'],['ko','한국어']].map(([k,l])=>`<button data-l="${k}" aria-pressed="${k===lang}">${l}</button>`).join('');
+  $('sTitle').textContent=tr('name');$('sSteps').innerHTML=['h1','h2','h3'].map(k=>`<li>${tr(k)}</li>`).join('');
+  $('name').placeholder=tr('ph');$('make').textContent=tr('make');$('startP').textContent=tr('startP');
+  $('chips').innerHTML=`<span>${tr('try')}:</span>`+SAMPLES[lang].map(n=>`<button type="button">${n}</button>`).join('');
+  $('lM').textContent=tr('mistakes');$('lT').textContent=tr('time');
+  $('more').textContent=tr('more');$('again').textContent=tr('again');
+  $('how').innerHTML=[['가','h1'],['ㄱ+ㅏ','h2'],['印','h3']].map(([h,k])=>`<div><b>${h}</b><p>${tr(k)}</p></div>`).join('');
+  $('note').textContent=tr('note');
+  if(cands.length)showCands();if(st==='play'||st==='over')drawAll();if(st==='over')fillCard();
+}
+$('langs').onclick=e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.l;save.lang=lang;store();ui()};
+$('mute').onclick=()=>{mute=!mute;$('mute').style.opacity=mute?.4:1};
+ui();
+}
+</script>
+</body></html>
