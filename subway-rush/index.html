@@ -31,15 +31,15 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .cab{display:flex;justify-content:center;padding:6px 12px 0}
 #stage{position:relative;width:min(100%,calc(80vh*9/16),460px);aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#15191d;box-shadow:0 0 0 3px var(--g2),0 0 0 7px #1c2f5a,0 18px 50px #000a;touch-action:none;user-select:none;-webkit-user-select:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
-.hud{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:8px;align-items:flex-start;pointer-events:none}
-.sign{flex:1;background:var(--navy);border:2px solid #fff;border-radius:10px;padding:4px 10px;line-height:1.15;box-shadow:0 3px 0 #0006}
+.hud{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:8px;align-items:center;pointer-events:none}
+.sign{position:absolute;left:0;top:52px;width:38%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;overflow:hidden;background:var(--navy);border:2px solid #fff;border-radius:10px;padding:4px 10px;line-height:1.15;box-shadow:0 3px 0 #0006}
 .sign small{display:block;font-size:12px;opacity:.85}
 .sign b{font:400 18px "Black Han Sans",sans-serif}
 .sign .ko{display:block;font:400 13px "Black Han Sans",sans-serif;color:#7ee2a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stats{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.stats{flex:1;display:flex;flex-direction:row;gap:6px;align-items:center}
 .pill{background:#000a;border-radius:12px;padding:2px 10px;font:15px "Black Han Sans",sans-serif;white-space:nowrap}
 #mute{pointer-events:auto;border:0;background:#000a;border-radius:50%;width:44px;height:44px;font-size:18px}
-#bill{position:absolute;left:50%;top:86px;transform:translateX(-50%);width:min(64%,300px);aspect-ratio:300/190;border-radius:10px;overflow:hidden;box-shadow:0 0 0 3px #fff,0 0 0 6px #1c2f5a,0 0 26px #fff5,0 10px 24px #0009;pointer-events:none;background:#1c2f5a}
+#bill{position:absolute;right:10px;top:62px;width:58%;aspect-ratio:300/190;border-radius:10px;overflow:hidden;box-shadow:0 0 0 3px #fff,0 0 0 6px #1c2f5a,0 0 26px #fff5,0 10px 24px #0009;pointer-events:none;background:#1c2f5a}
 #bill canvas{display:block;width:100%;height:100%}
 #stage.idle #bill,#stage.idle .hud{visibility:hidden}
 #bill span{position:absolute;right:6px;top:6px;background:#0007;color:#fff;font:11px/1 sans-serif;padding:3px 5px;border-radius:4px;letter-spacing:.5px}
@@ -137,7 +137,7 @@ function snd(f,t=.09,type='square',v=.05){if(mute)return;try{AC=AC||new(window.A
 /* ---------- canvas & projection ---------- */
 const box=$('stage'),cv=$('cv'),ctx=cv.getContext('2d');
 let W=360,H=640,U=1,HY=200,GY=600,LW=100;const D=6;
-function fit(){const r=box.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*d);cv.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);U=Math.min(W/360,H/640);HY=H*.37;const bw=Math.max(150,Math.min(W*.64,300,(HY-96)*300/190));$('bill').style.width=bw+'px';GY=H*.93;LW=W*.27}
+function fit(){const r=box.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*d);cv.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);U=Math.min(W/360,H/640);HY=H*.37;const bw=Math.max(120,Math.min(W-20-(W-20)*.38-10,340,(HY-72)*300/190));$('bill').style.width=bw+'px';document.querySelector('.sign').style.height=(bw*190/300)+'px';GY=H*.93;LW=W*.27}
 const sc=z=>D/(z+D),py=z=>HY+(GY-HY)*sc(z),px=(l,z)=>W/2+l*LW*sc(z);
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function tunnel(dist){
