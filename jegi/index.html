@@ -145,9 +145,49 @@ function kid(x,kick,t,sad){
   ctx.restore();
 }
 
+/* ---------- Korean birds: magpie (kkachi), sparrow (chamsae), red-crowned crane (durumi) ---------- */
+function bird(b,t){
+  const s=b.s*U,f=Math.sin(t*b.fr+b.ph);ctx.save();ctx.translate(b.x,b.y+Math.sin(t*2+b.ph)*4*U);ctx.scale(b.vx>0?1:-1,1);
+  if(b.k==='magpie'){
+    ctx.fillStyle='#16243a';ctx.beginPath();ctx.moveTo(-10*s,0);ctx.lineTo(-34*s,-3*s);ctx.lineTo(-34*s,4*s);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#111';ctx.beginPath();ctx.ellipse(0,0,12*s,6*s,0,0,7);ctx.fill();ctx.beginPath();ctx.arc(11*s,-3*s,5*s,0,7);ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(1*s,2*s,7*s,3.5*s,0,0,7);ctx.fill();
+    ctx.fillStyle='#333';ctx.beginPath();ctx.moveTo(15*s,-3*s);ctx.lineTo(20*s,-2*s);ctx.lineTo(15*s,-1*s);ctx.fill();
+    ctx.fillStyle='#1d3557';ctx.beginPath();ctx.moveTo(-4*s,-2*s);ctx.lineTo(6*s,-2*s);ctx.lineTo(-2*s,-2*s-f*16*s);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(0,-2*s-f*8*s);ctx.lineTo(4*s,-2*s-f*7*s);ctx.lineTo(-1*s,-2*s-f*15*s);ctx.closePath();ctx.fill();
+  }else if(b.k==='sparrow'){
+    ctx.fillStyle='#8a5a3c';ctx.beginPath();ctx.ellipse(0,0,8*s,5*s,0,0,7);ctx.fill();ctx.beginPath();ctx.arc(7*s,-2*s,4*s,0,7);ctx.fill();
+    ctx.fillStyle='#f2e3cc';ctx.beginPath();ctx.ellipse(1*s,2*s,5*s,2.5*s,0,0,7);ctx.fill();ctx.fillStyle='#222';ctx.beginPath();ctx.arc(8*s,-1*s,1.6*s,0,7);ctx.fill();
+    ctx.fillStyle='#6b4428';ctx.beginPath();ctx.moveTo(-3*s,-2*s);ctx.lineTo(5*s,-2*s);ctx.lineTo(-1*s,-2*s-f*11*s);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#6b4428';ctx.fillRect(-14*s,-1*s,7*s,2.5*s);
+  }else{
+    ctx.strokeStyle='#222';ctx.lineWidth=2*s;ctx.beginPath();ctx.moveTo(-12*s,2*s);ctx.lineTo(-34*s,4*s);ctx.stroke();
+    ctx.fillStyle='#fbfbf6';ctx.beginPath();ctx.ellipse(0,0,14*s,6*s,0,0,7);ctx.fill();
+    ctx.strokeStyle='#1b1b1b';ctx.lineWidth=3*s;ctx.beginPath();ctx.moveTo(10*s,-2*s);ctx.lineTo(28*s,-6*s);ctx.stroke();
+    ctx.fillStyle='#fbfbf6';ctx.beginPath();ctx.arc(30*s,-6*s,3.4*s,0,7);ctx.fill();ctx.fillStyle='#d7261e';ctx.beginPath();ctx.arc(30*s,-8.4*s,2*s,0,7);ctx.fill();
+    ctx.fillStyle='#c9a24a';ctx.beginPath();ctx.moveTo(33*s,-6*s);ctx.lineTo(41*s,-5*s);ctx.lineTo(33*s,-4.6*s);ctx.fill();
+    ctx.fillStyle='#fbfbf6';ctx.beginPath();ctx.moveTo(-8*s,-2*s);ctx.lineTo(10*s,-2*s);ctx.lineTo(-2*s,-2*s-f*30*s);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#1b1b1b';ctx.beginPath();ctx.moveTo(-8*s,-2*s);ctx.lineTo(-2*s,-2*s-f*30*s);ctx.lineTo(-6*s,-2*s-f*24*s);ctx.closePath();ctx.fill();
+  }
+  ctx.restore();
+}
+let birds=[],birdT=2;
+function birdTick(dt){
+  birdT-=dt;
+  if(birdT<=0&&birds.length<4){
+    const lvl=st==='play'?score:0,r=Math.random(),k=r<.5?'magpie':r<.82?'sparrow':'crane',dir=Math.random()<.5?1:-1;
+    const sp={magpie:120,sparrow:170,crane:70}[k]*(1+Math.min(lvl,60)/80)*U;
+    const low=Math.min(.55,lvl/90);
+    birds.push({k,vx:dir*sp,x:dir>0?-50*U:W+50*U,y:H*(.12+Math.random()*(.3+low)),s:{magpie:1.1,sparrow:1,crane:1.5}[k]*(1+Math.random()*.25),fr:{magpie:14,sparrow:22,crane:6}[k],ph:Math.random()*6});
+    if(st==='play'&&k==='magpie'&&Math.random()<.6){snd(1400,.05,'square',.02);setTimeout(()=>snd(1300,.05,'square',.02),90)}
+    birdT=(st==='play'?Math.max(1.1,4.5-lvl*.06):5)+Math.random()*2;
+  }
+  for(let i=birds.length-1;i>=0;i--){const b=birds[i];b.x+=b.vx*dt;if(b.x<-80*U||b.x>W+80*U)birds.splice(i,1)}
+}
+
 /* ---------- game ---------- */
 let st='ready',j={x:0,y:0,vx:0,vy:0,r:0},kx=0,kick=0,score=0,clock=0,wind=0,windT=0,pops=[],sparks=[],newRec=false,shake=0;
-function reset(){fit();j={x:W/2,y:H*.35,vx:0,vy:0,r:0};kx=W/2;kick=0;score=0;wind=0;windT=0;pops=[];sparks=[];newRec=false;$('score').textContent='0'}
+function reset(){fit();birds=[];birdT=1.5;j={x:W/2,y:H*.35,vx:0,vy:0,r:0};kx=W/2;kick=0;score=0;wind=0;windT=0;pops=[];sparks=[];newRec=false;$('score').textContent='0'}
 const grav=()=>(800+Math.min(score,80)*8)*U,zoneR=()=>Math.max(44,66-score*.2)*U,sweetY=()=>GY-84*U,footX=()=>kx+10*U;
 const inZone=()=>Math.abs(j.y-sweetY())<zoneR()&&Math.abs(j.x-footX())<zoneR()*1.1;
 function tap(){
@@ -182,7 +222,7 @@ function frame(now){
   }else if(st==='ready'){j.x=W/2+Math.sin(clock*1.5)*40*U;j.y=H*.4+Math.sin(clock*3)*20*U}
   {const tx=Math.max(40*U,Math.min(W-40*U,j.x-10*U)),mx=(st==='play'?560:200)*U*dt;kx+=Math.max(-mx,Math.min(mx,tx-kx))}kick=Math.max(0,kick-dt*5);shake=Math.max(0,shake-dt);
   ctx.save();if(shake>0)ctx.translate((Math.random()-.5)*8*U*shake,(Math.random()-.5)*8*U*shake);
-  scene(clock);kid(kx,kick,clock,st==='over');
+  birdTick(dt);scene(clock);kid(kx,kick,clock,st==='over');for(const b of birds)bird(b,clock);
   if(st==='play'||st==='ready'){const R=zoneR(),on=inZone()&&st==='play';ctx.fillStyle=on?'rgba(255,213,74,.28)':'rgba(255,255,255,.12)';ctx.strokeStyle=on?'#ffd54a':'rgba(255,255,255,.7)';ctx.lineWidth=(on?4:2.5)*U;ctx.setLineDash(on?[]:[6*U,6*U]);ctx.beginPath();ctx.arc(footX(),sweetY(),R,0,7);ctx.fill();ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=on?'#ffd54a':'rgba(255,255,255,.6)';ctx.beginPath();ctx.arc(footX(),sweetY(),4*U,0,7);ctx.fill()}
   jegiDraw(j.x,j.y,j.r,clock);
   for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.t-=dt;s.vy+=600*U*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;ctx.fillStyle=s.c;ctx.fillRect(s.x,s.y,5*U,5*U);if(s.t<0)sparks.splice(i,1)}
