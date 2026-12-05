@@ -147,7 +147,7 @@ try{const v=JSON.parse(localStorage.getItem('kfoodmatch1'));if(v)save=Object.ass
 if(LK.includes(save.lang))lang=save.lang;
 const store=()=>{try{localStorage.setItem('kfoodmatch1',JSON.stringify(save))}catch(e){}};
 const tr=(k,o={})=>T[lang][k].replace(/\{(\w)\}/g,(_,x)=>o[x]);
-const fname=f=>f[3+LK.indexOf(lang)];
+const fname=f=>lang==='ko'?f[1]:f[3+LK.indexOf(lang)];
 
 let AC=null,mute=false;
 function snd(f,t=.09,type='square',v=.05){if(mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+t);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+t)}catch(e){}}
@@ -163,7 +163,7 @@ function deal(){
 function banner(){
   const b=$('banner');
   if(!lastMatch){b.innerHTML=`<p>${tr('hint')}</p>`;return}
-  const f=lastMatch;b.innerHTML=`${svg(f[0],fname(f))}<div class="t"><b>${fname(f)}</b><span class="ko">${f[1]}</span><span class="ro">${f[2]}</span></div>`;
+  const f=lastMatch;b.innerHTML=`${svg(f[0],fname(f))}<div class="t"><b>${fname(f)}</b>${lang==='ko'?'':`<span class="ko">${f[1]}</span>`}<span class="ro">${f[2]}</span></div>`;
 }
 function tick(){elapsed=(performance.now()-t0)/1000;$('time').textContent=elapsed.toFixed(1)}
 $('grid').addEventListener('click',e=>{
@@ -192,7 +192,7 @@ function fillOver(){
   $('oTitle').textContent=tr('done');$('oTl').textContent=tr('time');$('oMl').textContent=tr('moves');
   $('oTime').textContent=elapsed.toFixed(1)+'s';$('oMoves').textContent=moves;
   $('oBest').textContent=tr('best',{n:save.best});$('oRec').textContent=newRec?tr('rec'):'';$('oLearn').textContent=tr('learned');
-  $('oList').innerHTML=picked.map(f=>`<li>${svg(f[0],fname(f))}<span><b>${f[1]}</b>${fname(f)}</span></li>`).join('');
+  $('oList').innerHTML=picked.map(f=>`<li>${svg(f[0],fname(f))}<span><b>${f[1]}</b>${lang==='ko'?f[2]:fname(f)}</span></li>`).join('');
 }
 function begin(){deal();st='play';$('start').classList.remove('on');$('over').classList.remove('on');snd(440,.1,'triangle',.06)}
 
