@@ -39,7 +39,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .stats{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
 .pill{background:#000a;border-radius:12px;padding:2px 10px;font:15px "Black Han Sans",sans-serif;white-space:nowrap}
 #mute{pointer-events:auto;border:0;background:#000a;border-radius:50%;width:44px;height:44px;font-size:18px}
-#toast{position:absolute;left:50%;top:26%;transform:translateX(-50%);background:var(--navy);border:3px solid var(--g2);border-radius:14px;padding:8px 16px;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;box-shadow:0 6px 20px #0008}
+#bill{position:absolute;left:50%;top:86px;transform:translateX(-50%);width:min(64%,300px);aspect-ratio:300/190;border-radius:10px;overflow:hidden;box-shadow:0 0 0 3px #fff,0 0 0 6px #1c2f5a,0 0 26px #fff5,0 10px 24px #0009;pointer-events:none;background:#1c2f5a}
+#bill canvas{display:block;width:100%;height:100%}
+#bill span{position:absolute;right:6px;top:6px;background:#0007;color:#fff;font:11px/1 sans-serif;padding:3px 5px;border-radius:4px;letter-spacing:.5px}
+#bill.swap canvas{animation:swap .5s ease-out}@keyframes swap{0%{transform:translateY(-100%)}100%{transform:none}}
+#toast{position:absolute;left:50%;top:44%;transform:translateX(-50%);background:var(--navy);border:3px solid var(--g2);border-radius:14px;padding:8px 16px;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;box-shadow:0 6px 20px #0008}
 #toast.on{opacity:1}
 #toast b{display:block;font:400 26px "Black Han Sans",sans-serif;color:#fff}
 #toast span{font-size:14px;color:#cfe}
@@ -71,6 +75,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 <main class="cab"><div id="stage" aria-label="Game screen. Swipe or tap left and right to change lanes, swipe up or tap the middle to jump">
 <canvas id="cv"></canvas>
 <div class="hud"><div class="sign"><small id="nextL"></small><b id="nextN"></b><span class="ko" id="nextK"></span></div><div class="stats"><span class="pill" id="hearts"></span><span class="pill" id="cards"></span></div><button id="mute" aria-label="Sound on or off">♪</button></div>
+<div id="bill" aria-hidden="true"><canvas id="billC" width="300" height="190"></canvas><span>AD</span></div>
 <div id="toast" aria-live="polite"><b id="tN"></b><span id="tS"></span></div>
 <div class="ov on" id="start"><h2 id="sTitle"></h2><ul class="steps" id="sSteps"></ul><div class="obs" id="obs"></div><div class="ctl" id="ctl"></div><div class="row"><button class="btn go" id="play"></button></div></div>
 <div class="ov" id="over"><h2 id="oTitle"></h2><div class="big" id="oScore"></div><p id="oSub"></p><div class="rank" id="oRank"></div><p id="oBest"></p><div class="rec" id="oRec"></div>
@@ -128,7 +133,7 @@ function snd(f,t=.09,type='square',v=.05){if(mute)return;try{AC=AC||new(window.A
 /* ---------- canvas & projection ---------- */
 const box=$('stage'),cv=$('cv'),ctx=cv.getContext('2d');
 let W=360,H=640,U=1,HY=200,GY=600,LW=100;const D=6;
-function fit(){const r=box.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*d);cv.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);U=Math.min(W/360,H/640);HY=H*.34;GY=H*.93;LW=W*.27}
+function fit(){const r=box.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*d);cv.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);U=Math.min(W/360,H/640);HY=H*.37;const bw=Math.max(150,Math.min(W*.64,300,(HY-96)*300/190));$('bill').style.width=bw+'px';GY=H*.93;LW=W*.27}
 const sc=z=>D/(z+D),py=z=>HY+(GY-HY)*sc(z),px=(l,z)=>W/2+l*LW*sc(z);
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function tunnel(dist){
@@ -200,7 +205,7 @@ function panelImg(type,i){
     icon(x,ICON[i%ICON.length],70,92,1.9);
     x.fillStyle='#fff';x.textAlign='left';x.textBaseline='alphabetic';const t=sLand(s);x.font=`bold ${t.length>14?20:26}px "Black Han Sans",sans-serif`;
     const words=t.split(' ');let line='',ly=70;for(const w of words){if(x.measureText(line+w).width>150&&line){x.fillText(line.trim(),130,ly);ly+=30;line=''}line+=w+' '}x.fillText(line.trim(),130,ly);
-    x.fillStyle='#ffffffdd';x.fillRect(130,ly+14,150,30);x.fillStyle=a;x.font='bold 17px "Black Han Sans",sans-serif';x.fillText('② '+s[0],138,ly+35)}
+    x.fillStyle='#ffffffdd';x.fillRect(130,ly+14,160,30);x.fillStyle=a;let fs=17;const lb='② '+s[0];do{x.font=`bold ${fs}px "Black Han Sans",sans-serif`;fs--}while(x.measureText(lb).width>146&&fs>10);x.fillText(lb,137,ly+35)}
   return cache[key]=c;
 }
 let panels=[],nextPanel=0;
@@ -219,13 +224,14 @@ function drawPanel(p){
 /* ---------- game ---------- */
 let st='ready',lane=0,lx=0,jumpV=0,jumpY=0,hearts=3,hurtT=0,dist=0,speed=13,objs=[],nextRow=20,stIdx=0,nextSt=0,cards=0,clock=0,newRec=false,signs=[];
 const STGAP=150;
-function reset(){fit();lane=0;lx=0;jumpV=0;jumpY=0;hearts=3;hurtT=0;dist=0;speed=13;objs=[];signs=[];panels=[];nextPanel=6;nextRow=24;stIdx=0;nextSt=STGAP;cards=0;newRec=false;hud()}
+function reset(){fit();lane=0;lx=0;jumpV=0;jumpY=0;hearts=3;hurtT=0;dist=0;speed=13;objs=[];signs=[];panels=[];nextPanel=6;nextRow=24;stIdx=0;nextSt=STGAP;cards=0;newRec=false;hud();showBill(false)}
 function spawnRow(){
   const z=70,r=Math.random(),blocked=new Set(),diff=Math.min(1,dist/1400);
   const n=r<.35+diff*.3?2:1;const lanes=[-1,0,1].sort(()=>Math.random()-.5);
   for(let i=0;i<n;i++){const l=lanes[i];blocked.add(l);objs.push({z,l,k:Math.random()<.45?'gate':'case',c:['#3a7bd5','#e2453c','#7a5cff','#ff8a00'][Math.floor(Math.random()*4)]})}
   const free=[-1,0,1].filter(l=>!blocked.has(l));if(free.length&&Math.random()<.8){const l=free[Math.floor(Math.random()*free.length)];for(let k=0;k<3;k++)objs.push({z:z+k*2.2,l,k:'card'})}
 }
+function showBill(anim){const c=$('billC'),x=c.getContext('2d');x.clearRect(0,0,300,190);x.drawImage(panelImg('ad',stIdx%ST.length),0,0);const b=$('bill');if(anim){b.classList.remove('swap');void b.offsetWidth;b.classList.add('swap')}}
 function hud(){
   const s=ST[stIdx%ST.length];$('nextL').textContent=tr('next');$('nextN').textContent=sName(s);$('nextK').textContent=lang==='ko'?s[1]:s[0];
   $('hearts').textContent='♥'.repeat(hearts)+'♡'.repeat(3-hearts);$('cards').textContent=tr('cards',{n:cards});
@@ -248,11 +254,9 @@ function frame(now){
   if(st==='play'){
     speed=Math.min(30,13+dist/90);const dz=speed*dt;dist+=dz;
     for(const o of objs)o.z-=dz;for(const s of signs)s.z-=dz;for(const p of panels)p.z-=dz;
-    if(dist>=nextPanel){const near=dist>=nextSt-90,k=Math.round(nextPanel/9)%2;panels.push({z:70,side:k?1:-1,type:near||k?'sign':'ad',i:stIdx});if(near)panels.push({z:70,side:k?-1:1,type:'sign',i:stIdx});else panels.push({z:73,side:k?-1:1,type:'ad',i:stIdx});nextPanel=dist+9}
-    for(let i=panels.length-1;i>=0;i--)if(panels[i].z<-2)panels.splice(i,1);
     if(dist>=nextRow){spawnRow();nextRow=dist+Math.max(9,17-dist/200)}
     if(dist>=nextSt-70&&!signs.some(s=>s.i===stIdx))signs.push({z:70,i:stIdx});
-    if(dist>=nextSt){const s=ST[stIdx%ST.length];stIdx++;nextSt+=STGAP;toast(lang==='ko'?s[0]+' · '+s[1]:sName(s)+' · '+s[0],sLand(s));[660,880].forEach((f,i)=>setTimeout(()=>snd(f,.14,'sine',.07),i*160));if(stIdx>=13){hud();over(true)}else hud()}
+    if(dist>=nextSt){const s=ST[stIdx%ST.length];stIdx++;nextSt+=STGAP;if(stIdx<13)showBill(true);toast(lang==='ko'?s[0]+' · '+s[1]:sName(s)+' · '+s[0],sLand(s));[660,880].forEach((f,i)=>setTimeout(()=>snd(f,.14,'sine',.07),i*160));if(stIdx>=13){hud();over(true)}else hud()}
     jumpV-=1500*U*dt;jumpY=Math.max(0,jumpY+jumpV*dt);if(jumpY===0)jumpV=Math.max(0,jumpV);
     hurtT=Math.max(0,hurtT-dt);
     for(let i=objs.length-1;i>=0;i--){const o=objs[i];
@@ -265,7 +269,6 @@ function frame(now){
   }
   lx+=(lane-lx)*Math.min(1,dt*14);
   tunnel(dist);
-  for(const p of [...panels].sort((a,b)=>b.z-a.z))drawPanel(p);
   const all=[...objs].sort((a,b)=>b.z-a.z);
   for(const s of signs)if(s.z>0)signBoard(s.z,ST[s.i%ST.length]);
   for(const o of all){if(o.z<-1.2)continue;const s=sc(o.z),x=px(o.l,o.z),y=py(o.z);if(o.k==='case')suitcase(x,y,s);else if(o.k==='gate'){gate(x,y,s);if(o.z<34&&!o.done)jumpTag(x,y,s)}else card(x,y,s,clock)}
@@ -295,7 +298,7 @@ function ui(){
   $('how').innerHTML=[['← →','h1'],['↑','h2'],['13','h3']].map(([h,k])=>`<div><b>${h}</b><p>${tr(k)}</p></div>`).join('');
   $('note').textContent=tr('note');hud();if(st==='over')fillOver(stIdx>=13);
 }
-$('langs').onclick=e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.l;for(const k in cache)delete cache[k];save.lang=lang;store();ui()};
+$('langs').onclick=e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.l;for(const k in cache)delete cache[k];setTimeout(()=>showBill(false),0);save.lang=lang;store();ui()};
 $('play').onclick=begin;$('retry').onclick=begin;
 $('mute').onclick=()=>{mute=!mute;$('mute').style.opacity=mute?.4:1};
 const ro=new ResizeObserver(()=>fit());ro.observe(box);
