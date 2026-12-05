@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jegi Kick</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bright folk-village afternoon, bouncy and playful
+   IDEA: a hanok courtyard (madang) during a holiday game
+   PICTURE: a child in hanbok keeping a jegi aloft under a tiled roof
+   COLOUR+TYPE: autumn sky blue, giwa roof charcoal, saekdong stripes, persimmon orange; Black Han Sans + Gowun Dodum
+   LAYOUT: brand and language row, the 9:16 courtyard, three short how-to cards */
+:root{color-scheme:dark;--bg:#14243a;--ink:#fbf4e6;--sky:#8fd0f2;--org:#f2873a;--red:#d7261e;--panel:#1f3654}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+button,a{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:14px max(4vw,14px) 12px;max-width:760px;margin:auto}
+.brand{font:400 clamp(26px,6.5vw,40px)/1.05 "Black Han Sans",sans-serif;margin:0;white-space:nowrap}
+.brand span{color:var(--org)}
+.tag{margin:4px 0 0;opacity:.8;font-size:14px}
+.langs{display:flex;flex-wrap:wrap;gap:6px}
+.langs button{white-space:nowrap;min-height:40px;padding:0 12px;border-radius:20px;border:1px solid #ffffff33;background:transparent;font-size:14px}
+.langs button[aria-pressed=true]{background:var(--org);color:#2a1206;border-color:var(--org)}
+</style>
+<header class="top"><div><h1 class="brand">제기 <span>KICK</span></h1><p class="tag" id="tag"></p></div><nav class="langs" id="langs" aria-label="Language"></nav></header>
+
+<style>
+.cab{display:flex;justify-content:center;padding:6px 12px 0}
+#stage{position:relative;width:min(100%,calc(80vh*9/16),460px);aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:var(--sky);box-shadow:0 0 0 3px var(--org),0 0 0 7px var(--red),0 18px 50px #000a;touch-action:none;user-select:none;-webkit-user-select:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;left:0;right:0;top:46px;text-align:center;pointer-events:none}
+#score{font:400 66px/1 "Black Han Sans",sans-serif;color:#fff;text-shadow:0 4px 0 #0004}
+#best{font-size:14px;color:#123;opacity:.8;margin-top:2px;font-weight:700}
+#mute{position:absolute;right:10px;top:10px;border:0;background:#0006;border-radius:50%;width:44px;height:44px;font-size:18px;z-index:2}
+.ov{position:absolute;inset:0;display:none;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding:22px 18px 26px;background:linear-gradient(#14243a00 30%,#14243aee 60%,#14243a)}
+.ov.on{display:flex}
+.ov h2{font:400 34px/1.1 "Black Han Sans",sans-serif;margin:0 0 8px}
+.ov p{margin:0 0 4px}
+.big{font:400 72px/1 "Black Han Sans",sans-serif;color:var(--org)}
+.rank{font:400 24px/1.2 "Black Han Sans",sans-serif;color:#ffd54a;margin:6px 0 2px;text-wrap:balance}
+#oNext{font-size:14px;opacity:.85}
+.rec{color:#ffd54a;font:400 18px "Black Han Sans",sans-serif;min-height:24px}
+.steps{list-style:none;padding:0;margin:4px 0 0;font-size:15px}.steps li{margin:3px 0}
+.row{display:flex;gap:8px;margin-top:14px;width:100%;max-width:330px}
+.btn{flex:1;min-height:52px;border-radius:14px;border:0;padding:0 14px;background:var(--panel);font:400 18px "Black Han Sans",sans-serif;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.go{background:var(--red);box-shadow:0 4px 0 #7c1410;font-size:21px}
+@media (max-width:600px),(pointer:coarse) and (max-height:600px){
+  .top{flex-wrap:nowrap;padding:6px 10px;gap:8px;height:52px}
+  .brand{font-size:22px}.tag{display:none}
+  .langs{flex-wrap:nowrap;gap:4px}.langs button{min-height:36px;padding:0 8px;font-size:13px}
+  .cab{padding:0 4px}
+  #stage{width:100%;aspect-ratio:auto;height:calc(100vh - 58px);height:calc(100dvh - 58px);border-radius:14px;box-shadow:0 0 0 2px var(--org),0 0 0 4px var(--red)}
+}
+</style>
+<main class="cab"><div id="stage" aria-label="Game screen. Tap the jegi to kick it">
+<canvas id="cv"></canvas>
+<div class="hud"><div id="score">0</div><div id="best"></div></div>
+<button id="mute" aria-label="Sound on or off">♪</button>
+<div class="ov on" id="start"><h2 id="sTitle"></h2><ul class="steps" id="sSteps"></ul><div class="row"><button class="btn go" id="play"></button></div></div>
+<div class="ov" id="over"><h2 id="oTitle"></h2><div class="big" id="oScore">0</div><p id="oBest"></p><div class="rank" id="oRank"></div><p id="oNext"></p><div class="rec" id="oRec"></div>
+<div class="row"><a class="btn" id="more" href="../hangul-name/"></a><button class="btn go" id="retry"></button></div></div>
+</div></main>
+
+<style>
+.how{max-width:760px;margin:auto;padding:26px max(4vw,14px) 18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.how div{background:var(--panel);border-radius:16px;padding:14px 16px}
+.how b{display:block;font:400 22px "Black Han Sans",sans-serif;color:var(--org)}
+.how p{margin:4px 0 0}
+@media(max-width:600px){.how{grid-template-columns:1fr}}
+.note{text-align:center;opacity:.7;font-size:13px;margin:0 auto;padding:0 16px 30px;max-width:760px}
+</style>
+<section class="how" id="how"></section>
+<p class="note" id="note"></p>
+
+<script>
+{
+const T={
+en:{name:'Jegi Kick',tag:'Keep the Korean shuttlecock in the air',start:'Start',h1:'Tap the jegi to kick it up',h2:'Tap the left side to send it right, and the other way round',h3:'Hit the centre for a perfect kick',over:'It hit the ground!',best:'Best: {n}',rec:'New record!',retry:'Again',more:'More games',perfect:'Perfect!',wind:'Wind!',ranks:['Neighbourhood kid','Alley champion','Jegi pro','Folk-village master','Legendary Jegi King'],next:'{n} more to the next rank',top:'Top rank reached!',note:'Jegichagi is a traditional Korean game. A jegi is a coin wrapped in paper or cloth with a colourful tail.'},
+ja:{name:'チェギ蹴り',tag:'韓国の羽根を落とさず蹴り続けよう',start:'スタート',h1:'チェギをタップして蹴り上げる',h2:'左側をタップすると右へ、右側なら左へ飛ぶ',h3:'真ん中をタップでぴったりキック',over:'落ちちゃった！',best:'ベスト：{n}',rec:'新記録！',retry:'もう一回',more:'ほかのゲーム',perfect:'ぴったり！',wind:'風だ！',ranks:['近所の子ども','路地の大将','チェギの達人','民俗村の名人','伝説のチェギ王'],next:'次のランクまであと{n}回',top:'最高ランク達成！',note:'チェギチャギは韓国の伝統的な遊び。チェギは穴あき銭を紙や布で包み、カラフルな房をつけたものです。'},
+zh:{name:'踢毽子',tag:'别让韩国毽子落地',start:'开始',h1:'点击毽子把它踢起来',h2:'点左边往右飞，点右边往左飞',h3:'点中间是完美一踢',over:'掉地上了！',best:'最高：{n}',rec:'新纪录！',retry:'再来',more:'更多游戏',perfect:'完美！',wind:'起风了！',ranks:['小区小朋友','胡同小霸王','毽子高手','民俗村名人','传说中的毽子王'],next:'距离下一级还差{n}下',top:'已达最高等级！',note:'踢毽子（제기차기）是韩国传统游戏，毽子用纸或布包住铜钱，再加上彩色的穗子。'},
+ko:{name:'제기차기',tag:'제기를 떨어뜨리지 말고 계속 차요',start:'시작',h1:'제기를 톡 눌러서 차올려요',h2:'왼쪽을 누르면 오른쪽으로, 오른쪽을 누르면 왼쪽으로 가요',h3:'한가운데를 누르면 딱 맞는 킥',over:'떨어졌다!',best:'최고 기록: {n}',rec:'신기록!',retry:'다시',more:'다른 게임',perfect:'딱!',wind:'바람이다!',ranks:['동네 꼬마','골목대장','제기 고수','민속촌 명인','전설의 제기왕'],next:'다음 등급까지 {n}번',top:'최고 등급 달성!',note:'제기차기는 한국의 전통 놀이예요. 제기는 엽전을 종이나 천으로 싸고 알록달록한 술을 단 거예요.'}};
+const RK=[0,10,25,50,100],rankOf=s=>RK.reduce((a,t,i)=>s>=t?i:a,0);
+const LK=['en','ja','zh','ko'],$=id=>document.getElementById(id);
+let lang=(navigator.language||'en').slice(0,2);if(!LK.includes(lang))lang='en';
+let save={best:0,lang:null};
+try{const v=JSON.parse(localStorage.getItem('jegikick1'));if(v)save=Object.assign(save,v)}catch(e){}
+if(LK.includes(save.lang))lang=save.lang;
+const store=()=>{try{localStorage.setItem('jegikick1',JSON.stringify(save))}catch(e){}};
+const tr=(k,o={})=>T[lang][k].replace(/\{(\w)\}/g,(_,x)=>o[x]);
+
+let AC=null,mute=false;
+function snd(f,t=.09,type='square',v=.05){if(mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+t);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+t)}catch(e){}}
+
+/* ---------- canvas ---------- */
+const box=$('stage'),cv=$('cv'),ctx=cv.getContext('2d');
+let W=360,H=640,U=1,GY=550;
+function fit(){const r=box.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*d);cv.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);U=Math.min(W/360,H/640);GY=H*.86}
+const TASSEL=['#d7261e','#f2c14e','#2f9e7c','#2c5fb3','#f7f1e3'];
+function jegiDraw(x,y,rot,t){
+  ctx.save();ctx.translate(x,y);ctx.rotate(rot);
+  for(let i=0;i<10;i++){const a=-Math.PI/2+(i-4.5)*.16,len=(46+Math.sin(t*14+i)*4)*U;ctx.strokeStyle=TASSEL[i%5];ctx.lineWidth=5*U;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(Math.cos(a)*len*.5+Math.sin(t*10+i)*5*U,Math.sin(a)*len*.5,Math.cos(a)*len,Math.sin(a)*len);ctx.stroke()}
+  ctx.fillStyle='#f7f1e3';ctx.beginPath();ctx.ellipse(0,2*U,14*U,9*U,0,0,7);ctx.fill();
+  ctx.fillStyle='#c9a24a';ctx.beginPath();ctx.ellipse(0,5*U,13*U,6*U,0,0,7);ctx.fill();
+  ctx.fillStyle='#8a6a22';ctx.fillRect(-3*U,2*U,6*U,6*U);
+  ctx.restore();
+}
+function scene(t){
+  const g=ctx.createLinearGradient(0,0,0,GY);g.addColorStop(0,'#5fb8ea');g.addColorStop(1,'#cdeefc');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#ffffffcc';for(let i=0;i<3;i++){const cx=((t*8*U+i*170*U)%(W+160*U))-80*U,cy=(110+i*60)*U;ctx.beginPath();ctx.ellipse(cx,cy,48*U,14*U,0,0,7);ctx.ellipse(cx+28*U,cy-8*U,30*U,13*U,0,0,7);ctx.fill()}
+  ctx.fillStyle='#7aa96b';ctx.beginPath();ctx.moveTo(0,GY*.62);ctx.quadraticCurveTo(W*.3,GY*.48,W*.6,GY*.6);ctx.quadraticCurveTo(W*.85,GY*.52,W,GY*.6);ctx.lineTo(W,GY);ctx.lineTo(0,GY);ctx.fill();
+  /* hanok wall and roof */
+  const wy=GY*.72;ctx.fillStyle='#e9dcc3';ctx.fillRect(0,wy,W,GY-wy);
+  ctx.fillStyle='#b98a5a';for(let x=W*.08;x<W;x+=W*.28)ctx.fillRect(x,wy,8*U,GY-wy);
+  ctx.fillStyle='#6b4a2e';ctx.fillRect(0,GY-8*U,W,8*U);
+  ctx.fillStyle='#3a3d44';ctx.beginPath();ctx.moveTo(-10*U,wy+4*U);ctx.quadraticCurveTo(W*.5,wy-12*U,W+10*U,wy+4*U);ctx.lineTo(W+10*U,wy-14*U);ctx.quadraticCurveTo(W*.5,wy-40*U,-10*U,wy-14*U);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#555a63';ctx.lineWidth=2*U;for(let x=0;x<W;x+=12*U){ctx.beginPath();ctx.moveTo(x,wy-24*U+Math.abs(x-W/2)/W*14*U);ctx.lineTo(x,wy+Math.abs(x-W/2)/W*8*U);ctx.stroke()}
+  /* persimmon tree */
+  ctx.fillStyle='#6b4a2e';ctx.fillRect(W*.82,wy-60*U,10*U,70*U);ctx.fillStyle='#4f8a43';ctx.beginPath();ctx.arc(W*.84,wy-70*U,40*U,0,7);ctx.fill();
+  ctx.fillStyle='#f2873a';for(const [dx,dy] of[[-18,-80],[10,-62],[22,-88],[-4,-96],[-24,-58]]){ctx.beginPath();ctx.arc(W*.84+dx*U,wy+dy*U,5*U,0,7);ctx.fill()}
+  /* ground */
+  ctx.fillStyle='#d8b98a';ctx.fillRect(0,GY,W,H-GY);ctx.fillStyle='#c9a676';for(let i=0;i<14;i++)ctx.fillRect((i*67*U)%W,GY+10*U+(i*23*U)%(H-GY-14*U),14*U,3*U);
+}
+function kid(x,kick,t,sad){
+  const y=GY;ctx.save();ctx.translate(x,y);
+  ctx.fillStyle='#0002';ctx.beginPath();ctx.ellipse(0,0,30*U,6*U,0,0,7);ctx.fill();
+  /* legs: baji */
+  const k=Math.max(0,kick);ctx.fillStyle='#f7f1e3';
+  ctx.save();ctx.translate(-8*U,-46*U);ctx.rotate(-.05);ctx.fillRect(-7*U,0,14*U,44*U);ctx.restore();
+  ctx.save();ctx.translate(8*U,-46*U);ctx.rotate(-k*1.3);ctx.fillRect(-7*U,0,14*U,44*U);ctx.fillStyle='#2b2b2b';ctx.fillRect(-8*U,40*U,18*U,7*U);ctx.restore();
+  ctx.fillStyle='#2b2b2b';ctx.fillRect(-16*U,-4*U,18*U,7*U);
+  /* jeogori with saekdong sleeves */
+  ctx.fillStyle='#2f9e7c';ctx.beginPath();ctx.moveTo(-20*U,-48*U);ctx.lineTo(20*U,-48*U);ctx.lineTo(16*U,-86*U);ctx.lineTo(-16*U,-86*U);ctx.closePath();ctx.fill();
+  const arm=sad?.2:Math.sin(t*6)*.15+.5;
+  for(const s of[-1,1]){ctx.save();ctx.translate(s*16*U,-82*U);ctx.rotate(s*arm);for(let i=0;i<5;i++){ctx.fillStyle=TASSEL[i];ctx.fillRect(s>0?0:-10*U,i*6*U,10*U,6*U)}ctx.fillStyle='#f6d2b0';ctx.beginPath();ctx.arc(s>0?5*U:-5*U,34*U,5*U,0,7);ctx.fill();ctx.restore()}
+  ctx.fillStyle='#d7261e';ctx.fillRect(-3*U,-80*U,6*U,22*U);
+  /* head */
+  ctx.fillStyle='#f6d2b0';ctx.beginPath();ctx.arc(0,-104*U,20*U,0,7);ctx.fill();
+  ctx.fillStyle='#2b1d14';ctx.beginPath();ctx.arc(0,-110*U,20*U,Math.PI,0);ctx.fill();ctx.beginPath();ctx.arc(0,-126*U,6*U,0,7);ctx.fill();
+  ctx.fillStyle='#2b1d14';ctx.beginPath();ctx.arc(-7*U,-103*U,2.4*U,0,7);ctx.arc(7*U,-103*U,2.4*U,0,7);ctx.fill();
+  ctx.strokeStyle='#a0522d';ctx.lineWidth=2*U;ctx.beginPath();if(sad)ctx.arc(0,-90*U,5*U,Math.PI*1.15,Math.PI*1.85);else ctx.arc(0,-97*U,5*U,.2,Math.PI-.2);ctx.stroke();
+  ctx.fillStyle='#ff9aa880';ctx.beginPath();ctx.arc(-12*U,-97*U,4*U,0,7);ctx.arc(12*U,-97*U,4*U,0,7);ctx.fill();
+  ctx.restore();
+}
+
+/* ---------- game ---------- */
+let st='ready',j={x:0,y:0,vx:0,vy:0,r:0},kx=0,kick=0,score=0,clock=0,wind=0,windT=0,pops=[],sparks=[],newRec=false,shake=0;
+function reset(){fit();j={x:W/2,y:H*.35,vx:0,vy:0,r:0};kx=W/2;kick=0;score=0;wind=0;windT=0;pops=[];sparks=[];newRec=false;$('score').textContent='0'}
+const grav=()=>(900+Math.min(score,80)*9)*U,hitR=()=>Math.max(30,58-score*.25)*U;
+function tap(px,py){
+  if(st!=='play')return;
+  const dx=px-j.x,dy=py-j.y,d=Math.hypot(dx,dy),R=hitR();
+  if(d>R*1.25)return;
+  const perfect=d<R*.35;
+  j.vy=-(620+Math.min(score,60)*3)*U*(perfect?1.08:1);j.vx=Math.max(-260,Math.min(260,-dx/R*240+(Math.random()-.5)*40))*U;
+  kick=1;score++;$('score').textContent=score;
+  if(perfect){pops.push({t:tr('perfect'),x:j.x,y:j.y-30*U,a:1});for(let i=0;i<10;i++)sparks.push({x:j.x,y:j.y,vx:(Math.random()-.5)*300*U,vy:(Math.random()-.8)*300*U,t:.5,c:TASSEL[i%5]});snd(990,.08,'triangle',.07)}
+  else snd(620+Math.min(score,30)*12,.07,'triangle',.06);
+  const ri=RK.indexOf(score);if(ri>0){pops.push({t:T[lang].ranks[ri],x:W/2,y:H*.3,a:1.5,big:1});shake=.2;setTimeout(()=>snd(1175,.2,'triangle',.08),90)}
+}
+function over(){
+  st='over';shake=.35;snd(200,.3,'sawtooth',.06);setTimeout(()=>snd(140,.4,'sawtooth',.06),180);
+  if(score>save.best){save.best=score;newRec=score>0;store()}
+  $('best').textContent=tr('best',{n:save.best});
+  setTimeout(()=>{fillOver();$('over').classList.add('on')},900);
+}
+function fillOver(){const i=rankOf(score);$('oTitle').textContent=tr('over');$('oScore').textContent=score;$('oBest').textContent=tr('best',{n:save.best});$('oRank').textContent=T[lang].ranks[i];$('oNext').textContent=i<RK.length-1?tr('next',{n:RK[i+1]-score}):tr('top');$('oRec').textContent=newRec?tr('rec'):''}
+function begin(){reset();st='play';j.vy=-300*U;$('start').classList.remove('on');$('over').classList.remove('on');snd(520,.1,'triangle',.06)}
+
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.033,(now-last)/1000);last=now;clock+=dt;
+  if(st==='play'){
+    if(score>=15){windT-=dt;if(windT<=0){wind=(Math.random()-.5)*(120+score*2)*U;windT=2.5+Math.random()*2.5;if(Math.abs(wind)>60*U)pops.push({t:tr('wind')+(wind>0?' →':' ←'),x:W/2,y:H*.22,a:1})}}
+    j.vy+=grav()*dt;j.vx+=wind*dt;j.vx*=Math.pow(.6,dt);j.x+=j.vx*dt;j.y+=j.vy*dt;j.r+=j.vx*.004*dt*60;j.r*=.96;
+    const m=18*U;if(j.x<m){j.x=m;j.vx=Math.abs(j.vx)*.7}if(j.x>W-m){j.x=W-m;j.vx=-Math.abs(j.vx)*.7}
+    if(j.y<60*U&&j.vy<0){j.vy*=.5}
+    if(j.y>GY-6*U){j.y=GY-6*U;over()}
+  }else if(st==='ready'){j.x=W/2+Math.sin(clock*1.5)*40*U;j.y=H*.4+Math.sin(clock*3)*20*U}
+  kx+=(Math.max(40*U,Math.min(W-40*U,j.x-14*U))-kx)*Math.min(1,dt*(st==='play'?5:2));kick=Math.max(0,kick-dt*5);shake=Math.max(0,shake-dt);
+  ctx.save();if(shake>0)ctx.translate((Math.random()-.5)*8*U*shake,(Math.random()-.5)*8*U*shake);
+  scene(clock);kid(kx,kick,clock,st==='over');
+  if(st==='play'){const R=hitR();ctx.strokeStyle=`rgba(255,255,255,${.25+.15*Math.sin(clock*8)})`;ctx.lineWidth=2*U;ctx.setLineDash([4*U,5*U]);ctx.beginPath();ctx.arc(j.x,j.y,R,0,7);ctx.stroke();ctx.setLineDash([])}
+  jegiDraw(j.x,j.y,j.r,clock);
+  for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.t-=dt;s.vy+=600*U*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;ctx.fillStyle=s.c;ctx.fillRect(s.x,s.y,5*U,5*U);if(s.t<0)sparks.splice(i,1)}
+  for(let i=pops.length-1;i>=0;i--){const p=pops[i];p.y-=36*U*dt;p.a-=dt*.8;ctx.globalAlpha=Math.max(0,Math.min(1,p.a));ctx.fillStyle=p.big?'#ffd54a':'#fff';ctx.strokeStyle='#0006';ctx.lineWidth=4*U;ctx.font=`${(p.big?32:24)*U}px "Black Han Sans",sans-serif`;ctx.textAlign='center';ctx.strokeText(p.t,p.x,p.y);ctx.fillText(p.t,p.x,p.y);ctx.globalAlpha=1;if(p.a<=0)pops.splice(i,1)}
+  ctx.restore();requestAnimationFrame(frame);
+}
+
+/* ---------- input & ui ---------- */
+box.addEventListener('pointerdown',e=>{if(e.target.closest('button,a'))return;if(st!=='play')return;e.preventDefault();const r=box.getBoundingClientRect();tap(e.clientX-r.left,e.clientY-r.top)});
+addEventListener('keydown',e=>{if((e.code==='Space'||e.key==='Enter')&&st==='play'){e.preventDefault();tap(j.x+(Math.random()-.5)*10*U,j.y)}});
+function ui(){
+  document.documentElement.lang=lang==='zh'?'zh-CN':lang;document.title=T[lang].name;
+  $('tag').textContent=tr('tag');
+  $('langs').innerHTML=[['en','EN'],['ja','日本語'],['zh','中文'],['ko','한국어']].map(([k,l])=>`<button data-l="${k}" aria-pressed="${k===lang}">${l}</button>`).join('');
+  $('sTitle').textContent=tr('name');$('sSteps').innerHTML=['h1','h2','h3'].map(k=>`<li>${tr(k)}</li>`).join('');
+  $('play').textContent=tr('start');$('retry').textContent=tr('retry');$('more').textContent=tr('more');
+  $('best').textContent=save.best?tr('best',{n:save.best}):'';
+  $('how').innerHTML=[['TAP','h1'],['← →','h2'],['★','h3']].map(([h,k])=>`<div><b>${h}</b><p>${tr(k)}</p></div>`).join('');
+  $('note').textContent=tr('note');if(st==='over')fillOver();
+}
+$('langs').onclick=e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.l;save.lang=lang;store();ui()};
+$('play').onclick=begin;$('retry').onclick=begin;
+$('mute').onclick=()=>{mute=!mute;$('mute').style.opacity=mute?.4:1};
+const ro=new ResizeObserver(()=>{fit();if(st!=='play')reset()});ro.observe(box);
+ui();reset();requestAnimationFrame(frame);
+}
+</script>
+</body></html>
