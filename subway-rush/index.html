@@ -41,6 +41,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 #mute{pointer-events:auto;border:0;background:#000a;border-radius:50%;width:44px;height:44px;font-size:18px}
 #bill{position:absolute;left:50%;top:86px;transform:translateX(-50%);width:min(64%,300px);aspect-ratio:300/190;border-radius:10px;overflow:hidden;box-shadow:0 0 0 3px #fff,0 0 0 6px #1c2f5a,0 0 26px #fff5,0 10px 24px #0009;pointer-events:none;background:#1c2f5a}
 #bill canvas{display:block;width:100%;height:100%}
+#stage.idle #bill,#stage.idle .hud{visibility:hidden}
 #bill span{position:absolute;right:6px;top:6px;background:#0007;color:#fff;font:11px/1 sans-serif;padding:3px 5px;border-radius:4px;letter-spacing:.5px}
 #bill.swap canvas{animation:swap .5s ease-out}@keyframes swap{0%{transform:translateY(-100%)}100%{transform:none}}
 #toast{position:absolute;left:50%;top:44%;transform:translateX(-50%);background:var(--navy);border:3px solid var(--g2);border-radius:14px;padding:8px 16px;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;box-shadow:0 6px 20px #0008}
@@ -262,6 +263,7 @@ function begin(){reset();st='play';$('start').classList.remove('on');$('over').c
 let last=performance.now();
 function frame(now){
   const dt=Math.min(.033,(now-last)/1000);last=now;clock+=dt;
+  $('stage').classList.toggle('idle',st!=='play');
   if(st==='play'){
     speed=Math.min(30,13+dist/90);const dz=speed*dt;dist+=dz;
     for(const o of objs)o.z-=dz;for(const s of signs)s.z-=dz;for(const p of panels)p.z-=dz;
