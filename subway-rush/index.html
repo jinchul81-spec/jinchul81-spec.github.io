@@ -75,7 +75,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 <main class="cab"><div id="stage" aria-label="Game screen. Swipe or tap left and right to change lanes, swipe up or tap the middle to jump">
 <canvas id="cv"></canvas>
 <div class="hud"><div class="sign"><small id="nextL"></small><b id="nextN"></b><span class="ko" id="nextK"></span></div><div class="stats"><span class="pill" id="hearts"></span><span class="pill" id="cards"></span></div><button id="mute" aria-label="Sound on or off">♪</button></div>
-<div id="bill" aria-hidden="true"><canvas id="billC" width="300" height="190"></canvas><span>AD</span></div>
+<div id="bill" aria-hidden="true"><canvas id="billC" width="600" height="380"></canvas><span>AD</span></div>
 <div id="toast" aria-live="polite"><b id="tN"></b><span id="tS"></span></div>
 <div class="ov on" id="start"><h2 id="sTitle"></h2><ul class="steps" id="sSteps"></ul><div class="obs" id="obs"></div><div class="ctl" id="ctl"></div><div class="row"><button class="btn go" id="play"></button></div></div>
 <div class="ov" id="over"><h2 id="oTitle"></h2><div class="big" id="oScore"></div><p id="oSub"></p><div class="rank" id="oRank"></div><p id="oBest"></p><div class="rec" id="oRec"></div>
@@ -92,6 +92,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 </style>
 <section class="how" id="how"></section>
 <p class="note" id="note"></p>
+<p class="note" id="credit">광화문 사진: 이 저작물은 공공누리 제1유형으로 개방한 '광화문'(작성자: 임귀빈)을 이용하였으며, 해당 저작물은 <a href="https://conlab.visitkorea.or.kr" style="color:inherit">한국관광공사 한국관광콘텐츠랩(conlab.visitkorea.or.kr)</a>에서 무료로 내려받을 수 있습니다.</p>
 
 <script>
 {
@@ -114,7 +115,8 @@ const ST=[
 ['홍대입구','Hongik Univ.','弘大入口','弘大入口',['Street music','ストリートライブ','街头演出','버스킹']],
 ['신촌','Sinchon','新村','新村',['Student cafés','学生カフェ','学生咖啡馆','대학생 카페']],
 ['이대','Ewha Womans Univ.','梨大','梨大',['Campus and shops','キャンパスとお店','校园和小店','캠퍼스와 가게']],
-['시청','City Hall','市庁','市厅',['Deoksugung Palace','徳寿宮','德寿宫','덕수궁']]];
+['시청','City Hall','市庁','市厅',['Gwanghwamun Gate','光化門','光化门','광화문']]];
+const PHOTO={12:{src:'ads/seoul-gwanghwamun.webp',by:'임귀빈',title:'광화문'}};
 const ICON=['bag','ddp','cup','bowl','tower','mall','shades','cap','train','guitar','book','cap','palace'];
 const ADC=[['#ff6b9a','#ffb3c8'],['#5b6b7a','#c8d3dc'],['#8a5a3c','#e9c9a3'],['#e2453c','#ffb36b'],['#2c5fb3','#9cc3ff'],['#1d8a7a','#9be3d4'],['#7a5cff','#d2c4ff'],['#2f6b4f','#b6e2c6'],['#455a64','#cfd8dc'],['#ff8a00','#ffd59a'],['#6d4c9f','#d9c6f2'],['#00897b','#b2dfdb'],['#b23a2e','#f4c9a8']];
 const RKS=[0,3,6,10,13],rankOf=s=>RKS.reduce((a,t,i)=>s>=t?i:a,0);
@@ -176,7 +178,8 @@ function runner(x,y,t,jump,hurt){
 }
 
 /* ---------- wall panels: station name boards and landmark ads ---------- */
-const cache={};
+const cache={},photoImg={};
+for(const k in PHOTO){const im=new Image();im.onload=()=>{photoImg[k]=im;for(const c in cache)delete cache[c];if(st!=='over')showBill(false)};im.src=PHOTO[k].src}
 function icon(c,k,x,y,s){
   c.save();c.translate(x,y);c.scale(s,s);c.lineCap='round';c.lineJoin='round';
   const F=(col)=>{c.fillStyle=col},S=(col,w)=>{c.strokeStyle=col;c.lineWidth=w};
@@ -200,7 +203,14 @@ function panelImg(type,i){
   if(type==='sign'){c.width=320;c.height=110;x.fillStyle='#1c2f5a';x.fillRect(0,0,320,110);x.strokeStyle='#fff';x.lineWidth=6;x.strokeRect(3,3,314,104);
     x.fillStyle='#00a84d';x.beginPath();x.arc(48,55,28,0,7);x.fill();x.fillStyle='#fff';x.font='bold 34px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('2',48,57);
     x.textAlign='left';x.font=`bold ${s[0].length>5?30:40}px "Black Han Sans",sans-serif`;x.fillText(s[0],92,42);x.font='22px "Gowun Dodum",sans-serif';x.fillText(lang==='ko'?s[1]:sName(s),94,82)}
-  else{c.width=300;c.height=190;const [a,b]=ADC[i%ADC.length],g=x.createLinearGradient(0,0,300,190);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,300,190);
+  else if(photoImg[i%ST.length]){const im=photoImg[i%ST.length],P=PHOTO[i%ST.length];c.width=600;c.height=380;
+    const r=Math.max(600/im.width,380/im.height),w=im.width*r,hh=im.height*r;x.drawImage(im,(600-w)/2,(380-hh)/2,w,hh);
+    const g=x.createLinearGradient(0,170,0,380);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.78)');x.fillStyle=g;x.fillRect(0,170,600,210);
+    x.fillStyle='#fff';x.textAlign='left';x.textBaseline='alphabetic';x.font='bold 46px "Black Han Sans",sans-serif';x.fillText(sLand(s),24,300);
+    x.fillStyle='#00a84d';x.beginPath();x.arc(40,338,16,0,7);x.fill();x.fillStyle='#fff';x.font='bold 22px sans-serif';x.textAlign='center';x.fillText('2',40,346);
+    x.textAlign='left';x.font='bold 28px "Black Han Sans",sans-serif';x.fillText(s[0]+(lang==='ko'?'':'  '+sName(s)),66,348);
+    x.font='15px sans-serif';x.fillStyle='rgba(255,255,255,.85)';x.textAlign='right';x.fillText('© '+P.by+' · KTO (KOGL Type 1)',586,372)}
+  else{c.width=600;c.height=380;x.scale(2,2);const [a,b]=ADC[i%ADC.length],g=x.createLinearGradient(0,0,300,190);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,300,190);
     x.fillStyle='#fff';x.fillRect(0,0,300,8);x.fillStyle='#ffffff26';x.beginPath();x.arc(240,40,70,0,7);x.fill();
     icon(x,ICON[i%ICON.length],70,92,1.9);
     x.fillStyle='#fff';x.textAlign='left';x.textBaseline='alphabetic';const t=sLand(s);x.font=`bold ${t.length>14?20:26}px "Black Han Sans",sans-serif`;
@@ -231,7 +241,7 @@ function spawnRow(){
   for(let i=0;i<n;i++){const l=lanes[i];blocked.add(l);objs.push({z,l,k:Math.random()<.45?'gate':'case',c:['#3a7bd5','#e2453c','#7a5cff','#ff8a00'][Math.floor(Math.random()*4)]})}
   const free=[-1,0,1].filter(l=>!blocked.has(l));if(free.length&&Math.random()<.8){const l=free[Math.floor(Math.random()*free.length)];for(let k=0;k<3;k++)objs.push({z:z+k*2.2,l,k:'card'})}
 }
-function showBill(anim){const c=$('billC'),x=c.getContext('2d');x.clearRect(0,0,300,190);x.drawImage(panelImg('ad',stIdx%ST.length),0,0);const b=$('bill');if(anim){b.classList.remove('swap');void b.offsetWidth;b.classList.add('swap')}}
+function showBill(anim){const c=$('billC'),x=c.getContext('2d');x.clearRect(0,0,600,380);x.drawImage(panelImg('ad',stIdx%ST.length),0,0,600,380);const b=$('bill');if(anim){b.classList.remove('swap');void b.offsetWidth;b.classList.add('swap')}}
 function hud(){
   const s=ST[stIdx%ST.length];$('nextL').textContent=tr('next');$('nextN').textContent=sName(s);$('nextK').textContent=lang==='ko'?s[1]:s[0];
   $('hearts').textContent='♥'.repeat(hearts)+'♡'.repeat(3-hearts);$('cards').textContent=tr('cards',{n:cards});
