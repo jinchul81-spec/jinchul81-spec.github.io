@@ -51,6 +51,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .rank{font:400 24px/1.2 "Black Han Sans",sans-serif;color:var(--gold);margin:6px 0 2px}
 .rec{color:var(--gold);font:400 18px "Black Han Sans",sans-serif;min-height:24px}
 .steps{list-style:none;padding:0;margin:4px 0 0;font-size:15px}.steps li{margin:3px 0}
+.obs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;max-width:330px;margin-top:12px}
+.obs div{background:#ffffff14;border-radius:12px;padding:8px 6px;font:400 15px/1.2 "Black Han Sans",sans-serif}
+.obs svg{display:block;width:64px;height:58px;margin:0 auto 4px}
 .ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;max-width:330px;margin-top:12px;font-size:13px}
 .ctl div{background:#ffffff14;border-radius:10px;padding:6px 4px;line-height:1.2}
 .ctl b{display:block;font:400 20px "Black Han Sans",sans-serif;color:var(--g2)}
@@ -69,7 +72,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 <canvas id="cv"></canvas>
 <div class="hud"><div class="sign"><small id="nextL"></small><b id="nextN"></b><span class="ko" id="nextK"></span></div><div class="stats"><span class="pill" id="hearts"></span><span class="pill" id="cards"></span></div><button id="mute" aria-label="Sound on or off">♪</button></div>
 <div id="toast" aria-live="polite"><b id="tN"></b><span id="tS"></span></div>
-<div class="ov on" id="start"><h2 id="sTitle"></h2><ul class="steps" id="sSteps"></ul><div class="ctl" id="ctl"></div><div class="row"><button class="btn go" id="play"></button></div></div>
+<div class="ov on" id="start"><h2 id="sTitle"></h2><ul class="steps" id="sSteps"></ul><div class="obs" id="obs"></div><div class="ctl" id="ctl"></div><div class="row"><button class="btn go" id="play"></button></div></div>
 <div class="ov" id="over"><h2 id="oTitle"></h2><div class="big" id="oScore"></div><p id="oSub"></p><div class="rank" id="oRank"></div><p id="oBest"></p><div class="rec" id="oRec"></div>
 <div class="row"><a class="btn" id="more" href="../jegi/"></a><button class="btn go" id="retry"></button></div></div>
 </div></main>
@@ -88,10 +91,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 <script>
 {
 const T={
-en:{name:'Subway Line 2 Rush',tag:'Run the Seoul circle line, station by station',start:'Start',h1:'Dodge suitcases by changing lanes',h2:'Jump over the turnstiles',h3:'Pass all 13 stations to complete the loop',next:'Next station',left:'Left',jump:'Jump',right:'Right',lt:'swipe or tap left',jt:'swipe up or tap middle',rt:'swipe or tap right',over:'Missed the train!',done:'Loop complete!',stations:'stations',cards:'T-money cards {n}',best:'Best: {n} stations',rec:'New record!',retry:'Again',more:'More games',ranks:['Tourist','Subway rookie','Transfer pro','Seoul local','Circle-line legend'],note:'Line 2 is Seoul’s green circle line. It links City Hall, Hongdae, Gangnam, Jamsil and more.'},
-ja:{name:'地下鉄2号線ラッシュ',tag:'ソウルの環状線を駅ごとに走ろう',start:'スタート',h1:'スーツケースはレーンを変えてよける',h2:'改札は飛び越える',h3:'13駅を全部通ると一周達成',next:'次の駅',left:'左',jump:'ジャンプ',right:'右',lt:'左へスワイプかタップ',jt:'上へスワイプか中央タップ',rt:'右へスワイプかタップ',over:'電車に乗り遅れた！',done:'一周達成！',stations:'駅',cards:'T-moneyカード {n}',best:'ベスト：{n}駅',rec:'新記録！',retry:'もう一回',more:'ほかのゲーム',ranks:['観光客','地下鉄ビギナー','乗り換え上手','ソウルっ子','環状線の伝説'],note:'2号線はソウルの緑の環状線。市庁、弘大、江南、蚕室などを結んでいます。'},
-zh:{name:'地铁2号线冲刺',tag:'一站一站跑完首尔环线',start:'开始',h1:'换车道躲开行李箱',h2:'跳过闸机',h3:'跑过全部13站就绕完一圈',next:'下一站',left:'左',jump:'跳',right:'右',lt:'向左滑或点左边',jt:'向上滑或点中间',rt:'向右滑或点右边',over:'没赶上地铁！',done:'绕完一圈！',stations:'站',cards:'T-money卡 {n}',best:'最佳：{n}站',rec:'新纪录！',retry:'再来',more:'更多游戏',ranks:['游客','地铁新手','换乘高手','首尔土著','环线传说'],note:'2号线是首尔的绿色环线，连接市厅、弘大、江南、蚕室等地。'},
-ko:{name:'지하철 2호선 러시',tag:'서울 순환선을 한 역씩 달려요',start:'시작',h1:'캐리어는 옆 칸으로 피해요',h2:'개찰구는 점프로 넘어요',h3:'13개 역을 다 지나면 한 바퀴 완주',next:'다음 역',left:'왼쪽',jump:'점프',right:'오른쪽',lt:'왼쪽으로 밀거나 누르기',jt:'위로 밀거나 가운데 누르기',rt:'오른쪽으로 밀거나 누르기',over:'열차를 놓쳤어요!',done:'한 바퀴 완주!',stations:'개 역',cards:'티머니 {n}장',best:'최고 기록: {n}개 역',rec:'신기록!',retry:'다시',more:'다른 게임',ranks:['관광객','지하철 초보','환승 고수','서울 토박이','순환선의 전설'],note:'2호선은 서울을 도는 초록색 순환선이에요. 시청, 홍대, 강남, 잠실 등을 이어요.'}};
+en:{oA:'Suitcase: move aside',oJ:'Turnstile: jump over',name:'Subway Line 2 Rush',tag:'Run the Seoul circle line, station by station',start:'Start',h1:'Dodge suitcases by changing lanes',h2:'Jump over the turnstiles',h3:'Pass all 13 stations to complete the loop',next:'Next station',left:'Left',jump:'Jump',right:'Right',lt:'swipe or tap left',jt:'swipe up or tap middle',rt:'swipe or tap right',over:'Missed the train!',done:'Loop complete!',stations:'stations',cards:'T-money cards {n}',best:'Best: {n} stations',rec:'New record!',retry:'Again',more:'More games',ranks:['Tourist','Subway rookie','Transfer pro','Seoul local','Circle-line legend'],note:'Line 2 is Seoul’s green circle line. It links City Hall, Hongdae, Gangnam, Jamsil and more.'},
+ja:{oA:'スーツケース：よける',oJ:'改札：ジャンプで越える',name:'地下鉄2号線ラッシュ',tag:'ソウルの環状線を駅ごとに走ろう',start:'スタート',h1:'スーツケースはレーンを変えてよける',h2:'改札は飛び越える',h3:'13駅を全部通ると一周達成',next:'次の駅',left:'左',jump:'ジャンプ',right:'右',lt:'左へスワイプかタップ',jt:'上へスワイプか中央タップ',rt:'右へスワイプかタップ',over:'電車に乗り遅れた！',done:'一周達成！',stations:'駅',cards:'T-moneyカード {n}',best:'ベスト：{n}駅',rec:'新記録！',retry:'もう一回',more:'ほかのゲーム',ranks:['観光客','地下鉄ビギナー','乗り換え上手','ソウルっ子','環状線の伝説'],note:'2号線はソウルの緑の環状線。市庁、弘大、江南、蚕室などを結んでいます。'},
+zh:{oA:'行李箱：换道躲开',oJ:'闸机：跳过去',name:'地铁2号线冲刺',tag:'一站一站跑完首尔环线',start:'开始',h1:'换车道躲开行李箱',h2:'跳过闸机',h3:'跑过全部13站就绕完一圈',next:'下一站',left:'左',jump:'跳',right:'右',lt:'向左滑或点左边',jt:'向上滑或点中间',rt:'向右滑或点右边',over:'没赶上地铁！',done:'绕完一圈！',stations:'站',cards:'T-money卡 {n}',best:'最佳：{n}站',rec:'新纪录！',retry:'再来',more:'更多游戏',ranks:['游客','地铁新手','换乘高手','首尔土著','环线传说'],note:'2号线是首尔的绿色环线，连接市厅、弘大、江南、蚕室等地。'},
+ko:{oA:'캐리어: 옆으로 피하기',oJ:'개찰구: 점프로 넘기',name:'지하철 2호선 러시',tag:'서울 순환선을 한 역씩 달려요',start:'시작',h1:'캐리어는 옆 칸으로 피해요',h2:'개찰구는 점프로 넘어요',h3:'13개 역을 다 지나면 한 바퀴 완주',next:'다음 역',left:'왼쪽',jump:'점프',right:'오른쪽',lt:'왼쪽으로 밀거나 누르기',jt:'위로 밀거나 가운데 누르기',rt:'오른쪽으로 밀거나 누르기',over:'열차를 놓쳤어요!',done:'한 바퀴 완주!',stations:'개 역',cards:'티머니 {n}장',best:'최고 기록: {n}개 역',rec:'신기록!',retry:'다시',more:'다른 게임',ranks:['관광객','지하철 초보','환승 고수','서울 토박이','순환선의 전설'],note:'2호선은 서울을 도는 초록색 순환선이에요. 시청, 홍대, 강남, 잠실 등을 이어요.'}};
 /* hangul, en, ja, zh, landmark en/ja/zh/ko */
 const ST=[
 ['을지로입구','Euljiro 1-ga','乙支路入口','乙支路入口',['Myeongdong shopping','明洞ショッピング','明洞购物','명동 쇼핑']],
@@ -141,8 +144,13 @@ function tunnel(dist){
   const off=dist%4;for(let z=80-off;z>-1;z-=4){const s=sc(z);ctx.strokeStyle=`rgba(120,110,95,${Math.min(1,s*1.5)})`;ctx.lineWidth=Math.max(1,5*U*s*3);ctx.beginPath();ctx.moveTo(W/2-hw(z),py(z));ctx.lineTo(W/2+hw(z),py(z));ctx.stroke()}
   const off2=dist%12;for(let z=84-off2;z>-1;z-=12){const s=sc(z),y=py(z)-(GY-HY)*s*1.25;ctx.fillStyle=`rgba(255,240,190,${Math.min(.9,s*2)})`;for(const k of[-1,1])ctx.fillRect(W/2+k*hw(z)*.95-4*s*10*U,y,8*s*10*U,3*s*10*U)}
 }
-function suitcase(x,y,s,c){const w=1.3*LW*s*.62,h=w*1.25;ctx.fillStyle='#0004';ctx.beginPath();ctx.ellipse(x,y,w*.6,w*.12,0,0,7);ctx.fill();ctx.fillStyle=c;rr(x-w/2,y-h,w,h,w*.12);ctx.fill();ctx.fillStyle='#0003';for(const k of[-.25,0,.25])ctx.fillRect(x+k*w-w*.03,y-h*.95,w*.06,h*.9);ctx.strokeStyle='#222';ctx.lineWidth=Math.max(1,w*.06);ctx.beginPath();ctx.moveTo(x-w*.2,y-h);ctx.lineTo(x-w*.2,y-h*1.25);ctx.lineTo(x+w*.2,y-h*1.25);ctx.lineTo(x+w*.2,y-h);ctx.stroke();ctx.fillStyle='#f2c14e';ctx.fillRect(x-w*.42,y-h*.6,w*.2,w*.12)}
+function suitcase(x,y,s){const w=1.3*LW*s*.6,h=w*1.2,wy=y-w*.1;ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(x,y,w*.62,w*.13,0,0,7);ctx.fill();
+  ctx.strokeStyle='#bfc5cc';ctx.lineWidth=Math.max(1.5,w*.07);ctx.beginPath();ctx.moveTo(x-w*.22,wy-h);ctx.lineTo(x-w*.22,wy-h*1.45);ctx.lineTo(x+w*.22,wy-h*1.45);ctx.lineTo(x+w*.22,wy-h);ctx.stroke();
+  ctx.fillStyle='#ff8a00';rr(x-w/2,wy-h,w,h,w*.14);ctx.fill();ctx.fillStyle='#d96f00';for(const k of[-.25,0,.25])ctx.fillRect(x+k*w-w*.035,wy-h*.94,w*.07,h*.88);
+  ctx.fillStyle='#fff';rr(x-w*.36,wy-h*.62,w*.24,w*.16,w*.03);ctx.fill();
+  ctx.fillStyle='#222';for(const k of[-.32,.32]){ctx.beginPath();ctx.arc(x+k*w,wy+w*.02,w*.11,0,7);ctx.fill()}ctx.fillStyle='#888';for(const k of[-.32,.32]){ctx.beginPath();ctx.arc(x+k*w,wy+w*.02,w*.045,0,7);ctx.fill()}}
 function gate(x,y,s){const w=LW*s*.95,h=w*.42;ctx.fillStyle='#0004';ctx.fillRect(x-w/2,y-2,w,4);ctx.fillStyle='#c9ced4';rr(x-w/2,y-h,w*.18,h,w*.03);ctx.fill();rr(x+w/2-w*.18,y-h,w*.18,h,w*.03);ctx.fill();ctx.fillStyle='#e2453c';ctx.fillRect(x-w*.32,y-h*.62,w*.64,h*.16);ctx.fillStyle='#00a84d';ctx.fillRect(x-w/2+w*.03,y-h*.95,w*.12,h*.12)}
+function jumpTag(x,y,s){const r=LW*s*.2,b=Math.sin(clock*8)*r*.25,cy=y-LW*s*.75+b;ctx.fillStyle='#00a84d';ctx.beginPath();ctx.arc(x,cy,r,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(1,r*.12);ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(x,cy-r*.6);ctx.lineTo(x+r*.5,cy+r*.05);ctx.lineTo(x+r*.18,cy+r*.05);ctx.lineTo(x+r*.18,cy+r*.55);ctx.lineTo(x-r*.18,cy+r*.55);ctx.lineTo(x-r*.18,cy+r*.05);ctx.lineTo(x-r*.5,cy+r*.05);ctx.closePath();ctx.fill()}
 function card(x,y,s,t){const w=LW*s*.38,h=w*.62,sq=Math.abs(Math.cos(t*4));ctx.save();ctx.translate(x,y-w*.9);ctx.scale(Math.max(.15,sq),1);ctx.fillStyle='#f2c14e';rr(-w/2,-h/2,w,h,w*.1);ctx.fill();ctx.fillStyle='#1c2f5a';ctx.fillRect(-w*.4,-h*.15,w*.8,h*.18);ctx.fillStyle='#fff';ctx.fillRect(-w*.35,h*.15,w*.25,h*.12);ctx.restore()}
 function signBoard(z,s){const y=py(z)-(GY-HY)*sc(z)*1.55,w=3.2*LW*sc(z),h=w*.17;if(w<6)return;ctx.fillStyle='#1c2f5a';rr(W/2-w/2,y-h,w,h,h*.15);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(1,h*.06);ctx.stroke();ctx.fillStyle='#00a84d';ctx.beginPath();ctx.arc(W/2-w*.4,y-h/2,h*.32,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font=`${h*.36}px "Black Han Sans",sans-serif`;ctx.textAlign='center';ctx.fillText('2',W/2-w*.4,y-h*.36);ctx.font=`${h*.42}px "Black Han Sans",sans-serif`;ctx.fillText(s[0],W/2+w*.05,y-h*.48);ctx.font=`${h*.26}px "Gowun Dodum",sans-serif`;ctx.fillText(sName(s)===s[0]?s[1]:sName(s),W/2+w*.05,y-h*.14)}
 function runner(x,y,t,jump,hurt){
@@ -209,7 +217,7 @@ function frame(now){
   tunnel(dist);
   const all=[...objs].sort((a,b)=>b.z-a.z);
   for(const s of signs)if(s.z>0)signBoard(s.z,ST[s.i%ST.length]);
-  for(const o of all){if(o.z<-1.2)continue;const s=sc(o.z),x=px(o.l,o.z),y=py(o.z);if(o.k==='case')suitcase(x,y,s,o.c);else if(o.k==='gate')gate(x,y,s);else card(x,y,s,clock)}
+  for(const o of all){if(o.z<-1.2)continue;const s=sc(o.z),x=px(o.l,o.z),y=py(o.z);if(o.k==='case')suitcase(x,y,s);else if(o.k==='gate'){gate(x,y,s);if(o.z<34&&!o.done)jumpTag(x,y,s)}else card(x,y,s,clock)}
   runner(px(lx,0),py(0),clock,jumpY,hurtT>0);
   requestAnimationFrame(frame);
 }
@@ -228,6 +236,9 @@ function ui(){
   $('tag').textContent=tr('tag');
   $('langs').innerHTML=[['en','EN'],['ja','日本語'],['zh','中文'],['ko','한국어']].map(([k,l])=>`<button data-l="${k}" aria-pressed="${k===lang}">${l}</button>`).join('');
   $('sTitle').textContent=tr('name');$('sSteps').innerHTML=['h1','h2','h3'].map(k=>`<li>${tr(k)}</li>`).join('');
+  const icS='<svg viewBox="0 0 64 58"><path d="M24 4h16v12" fill="none" stroke="#bfc5cc" stroke-width="3"/><path d="M24 4v12" stroke="#bfc5cc" stroke-width="3"/><rect x="14" y="14" width="36" height="34" rx="5" fill="#ff8a00"/><rect x="21" y="16" width="3" height="30" fill="#d96f00"/><rect x="31" y="16" width="3" height="30" fill="#d96f00"/><rect x="41" y="16" width="3" height="30" fill="#d96f00"/><circle cx="21" cy="51" r="4" fill="#222"/><circle cx="43" cy="51" r="4" fill="#222"/><path d="M4 30h6M54 30h6" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>';
+  const icG='<svg viewBox="0 0 64 58"><circle cx="32" cy="12" r="10" fill="#00a84d" stroke="#fff" stroke-width="2"/><path d="M32 5l6 8h-4v6h-4v-6h-4z" fill="#fff"/><rect x="8" y="30" width="10" height="24" rx="2" fill="#c9ced4"/><rect x="46" y="30" width="10" height="24" rx="2" fill="#c9ced4"/><rect x="18" y="38" width="28" height="5" fill="#e2453c"/></svg>';
+  $('obs').innerHTML=`<div>${icS}${tr('oA')}</div><div>${icG}${tr('oJ')}</div>`;
   $('ctl').innerHTML=[['←','left','lt'],['↑','jump','jt'],['→','right','rt']].map(([a,b,c])=>`<div><b>${a}</b>${tr(b)}<br><small>${tr(c)}</small></div>`).join('');
   $('play').textContent=tr('start');$('retry').textContent=tr('retry');$('more').textContent=tr('more');
   $('how').innerHTML=[['← →','h1'],['↑','h2'],['13','h3']].map(([h,k])=>`<div><b>${h}</b><p>${tr(k)}</p></div>`).join('');
