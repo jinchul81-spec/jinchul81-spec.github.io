@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Subway Line 2 Rush</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: fast, urban, a little tour of Seoul in every run
+   IDEA: the Seoul Metro Line 2 circle line, its green stripe and station signs
+   PICTURE: a tunnel run with turnstiles, suitcases and T-money cards, station signs passing overhead
+   COLOUR+TYPE: tunnel charcoal, Line 2 green #00a84d, sign navy, card gold; Black Han Sans + Gowun Dodum
+   LAYOUT: brand and language row, the 9:16 run, three short how-to cards */
+:root{color-scheme:dark;--bg:#101418;--ink:#f3f6f4;--g2:#00a84d;--navy:#1c2f5a;--gold:#f2c14e;--red:#e2453c;--panel:#1d252c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+button,a{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:14px max(4vw,14px) 12px;max-width:760px;margin:auto}
+.brand{font:400 clamp(26px,6.5vw,40px)/1.05 "Black Han Sans",sans-serif;margin:0;white-space:nowrap}
+.brand span{color:var(--g2)}
+.tag{margin:4px 0 0;opacity:.8;font-size:14px}
+.langs{display:flex;flex-wrap:wrap;gap:6px}
+.langs button{white-space:nowrap;min-height:40px;padding:0 12px;border-radius:20px;border:1px solid #ffffff33;background:transparent;font-size:14px}
+.langs button[aria-pressed=true]{background:var(--g2);color:#04210f;border-color:var(--g2)}
+</style>
+<header class="top"><div><h1 class="brand">2호선 <span>RUSH</span></h1><p class="tag" id="tag"></p></div><nav class="langs" id="langs" aria-label="Language"></nav></header>
+
+<style>
+.cab{display:flex;justify-content:center;padding:6px 12px 0}
+#stage{position:relative;width:min(100%,calc(80vh*9/16),460px);aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#15191d;box-shadow:0 0 0 3px var(--g2),0 0 0 7px #1c2f5a,0 18px 50px #000a;touch-action:none;user-select:none;-webkit-user-select:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:8px;align-items:center;pointer-events:none}
+.sign{position:absolute;left:0;top:52px;width:38%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;overflow:hidden;background:var(--navy);border:2px solid #fff;border-radius:10px;padding:4px 10px;line-height:1.15;box-shadow:0 3px 0 #0006}
+.sign small{display:block;font-size:12px;opacity:.85}
+.sign b{font:400 18px "Black Han Sans",sans-serif}
+.sign .ko{display:block;font:400 13px "Black Han Sans",sans-serif;color:#7ee2a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats{flex:1;display:flex;flex-direction:row;gap:6px;align-items:center}
+.pill{background:#000a;border-radius:12px;padding:2px 10px;font:15px "Black Han Sans",sans-serif;white-space:nowrap}
+#mute{pointer-events:auto;border:0;background:#000a;border-radius:50%;width:44px;height:44px;font-size:18px}
+#bill{position:absolute;right:10px;top:62px;width:58%;aspect-ratio:300/190;border-radius:10px;overflow:hidden;box-shadow:0 0 0 3px #fff,0 0 0 6px #1c2f5a,0 0 26px #fff5,0 10px 24px #0009;pointer-events:none;background:#1c2f5a}
+#bill canvas{display:block;width:100%;height:100%}
+#stage.idle #bill,#stage.idle .hud{visibility:hidden}
+#bill span{position:absolute;right:6px;top:6px;background:#0007;color:#fff;font:11px/1 sans-serif;padding:3px 5px;border-radius:4px;letter-spacing:.5px}
+#bill.swap canvas{animation:swap .5s ease-out}@keyframes swap{0%{transform:translateY(-100%)}100%{transform:none}}
+#toast{position:absolute;left:50%;top:44%;transform:translateX(-50%);background:var(--navy);border:3px solid var(--g2);border-radius:14px;padding:8px 16px;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;box-shadow:0 6px 20px #0008}
+#toast.on{opacity:1}
+#toast b{display:block;font:400 26px "Black Han Sans",sans-serif;color:#fff}
+#toast span{font-size:14px;color:#cfe}
+.ov{position:absolute;inset:0;display:none;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding:22px 18px 26px;background:linear-gradient(#10141800 25%,#101418ee 55%,#101418)}
+.ov.on{display:flex}
+.ov h2{font:400 34px/1.1 "Black Han Sans",sans-serif;margin:0 0 8px}
+.ov p{margin:0 0 4px}
+.big{font:400 64px/1 "Black Han Sans",sans-serif;color:var(--g2)}
+.rank{font:400 24px/1.2 "Black Han Sans",sans-serif;color:var(--gold);margin:6px 0 2px}
+.rec{color:var(--gold);font:400 18px "Black Han Sans",sans-serif;min-height:24px}
+.steps{list-style:none;padding:0;margin:4px 0 0;font-size:15px}.steps li{margin:3px 0}
+.obs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;max-width:330px;margin-top:12px}
+.obs div{background:#ffffff14;border-radius:12px;padding:8px 6px;font:400 15px/1.2 "Black Han Sans",sans-serif}
+.obs svg{display:block;width:64px;height:58px;margin:0 auto 4px}
+.ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;max-width:330px;margin-top:12px;font-size:13px}
+.ctl div{background:#ffffff14;border-radius:10px;padding:6px 4px;line-height:1.2}
+.ctl b{display:block;font:400 20px "Black Han Sans",sans-serif;color:var(--g2)}
+.row{display:flex;gap:8px;margin-top:14px;width:100%;max-width:330px}
+.btn{flex:1;min-height:52px;border-radius:14px;border:0;padding:0 14px;background:var(--panel);font:400 18px "Black Han Sans",sans-serif;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.go{background:var(--g2);color:#04210f;box-shadow:0 4px 0 #00692f;font-size:21px}
+@media (max-width:600px),(pointer:coarse) and (max-height:600px){
+  .top{flex-wrap:nowrap;padding:6px 10px;gap:8px;height:52px}
+  .brand{font-size:22px}.tag{display:none}
+  .langs{flex-wrap:nowrap;gap:4px}.langs button{min-height:36px;padding:0 8px;font-size:13px}
+  .cab{padding:0 4px}
+  #stage{width:100%;aspect-ratio:auto;height:calc(100vh - 58px);height:calc(100dvh - 58px);border-radius:14px;box-shadow:0 0 0 2px var(--g2),0 0 0 4px #1c2f5a}
+}
+</style>
+<main class="cab"><div id="stage" aria-label="Game screen. Swipe or tap left and right to change lanes, swipe up or tap the middle to jump">
+<canvas id="cv"></canvas>
+<div class="hud"><div class="sign"><small id="nextL"></small><b id="nextN"></b><span class="ko" id="nextK"></span></div><div class="stats"><span class="pill" id="hearts"></span><span class="pill" id="cards"></span></div><button id="mute" aria-label="Sound on or off">♪</button></div>
+<div id="bill" aria-hidden="true"><canvas id="billC" width="600" height="380"></canvas><span>AD</span></div>
+<div id="toast" aria-live="polite"><b id="tN"></b><span id="tS"></span></div>
+<div class="ov on" id="start"><h2 id="sTitle"></h2><ul class="steps" id="sSteps"></ul><div class="obs" id="obs"></div><div class="ctl" id="ctl"></div><div class="row"><button class="btn go" id="play"></button></div></div>
+<div class="ov" id="over"><h2 id="oTitle"></h2><div class="big" id="oScore"></div><p id="oSub"></p><div class="rank" id="oRank"></div><p id="oBest"></p><div class="rec" id="oRec"></div>
+<div class="row"><a class="btn" id="more" href="../jegi/"></a><button class="btn go" id="retry"></button></div></div>
+</div></main>
+
+<style>
+.how{max-width:760px;margin:auto;padding:26px max(4vw,14px) 18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.how div{background:var(--panel);border-radius:16px;padding:14px 16px}
+.how b{display:block;font:400 22px "Black Han Sans",sans-serif;color:var(--g2)}
+.how p{margin:4px 0 0}
+@media(max-width:600px){.how{grid-template-columns:1fr}}
+.note{text-align:center;opacity:.7;font-size:13px;margin:0 auto;padding:0 16px 30px;max-width:760px}
+</style>
+<section class="how" id="how"></section>
+<p class="note" id="note"></p>
+<p class="note" id="credit">광화문 사진: 이 저작물은 공공누리 제1유형으로 개방한 '광화문'(작성자: 임귀빈)을 이용하였으며, 해당 저작물은 <a href="https://conlab.visitkorea.or.kr" style="color:inherit">한국관광공사 한국관광콘텐츠랩(conlab.visitkorea.or.kr)</a>에서 무료로 내려받을 수 있습니다.</p>
+<p class="note">그 밖의 광고판 사진(공공누리 제1유형, 출처 ⓒ한국관광콘텐츠랩): 명동거리·동대문거리·연세대학교(한국관광공사 이범수), 서울숲(김주원), 석촌호수와 롯데월드 벚꽃 야경(이현준), 코엑스(IR 스튜디오), 홍대거리·강남역거리(라이브스튜디오 김학리), 이화여자대학교(한국관광공사 박성근).</p>
+
+<script>
+{
+const T={
+en:{oA:'Suitcase: move aside',oJ:'Turnstile: jump over',name:'Subway Line 2 Rush',tag:'Run the Seoul circle line, station by station',start:'Start',h1:'Dodge suitcases by changing lanes',h2:'Jump over the turnstiles',h3:'Pass all 13 stations to complete the loop',next:'Next station',left:'Left',jump:'Jump',right:'Right',lt:'swipe or tap left',jt:'swipe up or tap middle',rt:'swipe or tap right',over:'Missed the train!',done:'Loop complete!',stations:'stations',cards:'T-money cards {n}',best:'Best: {n} stations',rec:'New record!',retry:'Again',more:'More games',ranks:['Tourist','Subway rookie','Transfer pro','Seoul local','Circle-line legend'],note:'Line 2 is Seoul’s green circle line. It links City Hall, Hongdae, Gangnam, Jamsil and more.'},
+ja:{oA:'スーツケース：よける',oJ:'改札：ジャンプで越える',name:'地下鉄2号線ラッシュ',tag:'ソウルの環状線を駅ごとに走ろう',start:'スタート',h1:'スーツケースはレーンを変えてよける',h2:'改札は飛び越える',h3:'13駅を全部通ると一周達成',next:'次の駅',left:'左',jump:'ジャンプ',right:'右',lt:'左へスワイプかタップ',jt:'上へスワイプか中央タップ',rt:'右へスワイプかタップ',over:'電車に乗り遅れた！',done:'一周達成！',stations:'駅',cards:'T-moneyカード {n}',best:'ベスト：{n}駅',rec:'新記録！',retry:'もう一回',more:'ほかのゲーム',ranks:['観光客','地下鉄ビギナー','乗り換え上手','ソウルっ子','環状線の伝説'],note:'2号線はソウルの緑の環状線。市庁、弘大、江南、蚕室などを結んでいます。'},
+zh:{oA:'行李箱：换道躲开',oJ:'闸机：跳过去',name:'地铁2号线冲刺',tag:'一站一站跑完首尔环线',start:'开始',h1:'换车道躲开行李箱',h2:'跳过闸机',h3:'跑过全部13站就绕完一圈',next:'下一站',left:'左',jump:'跳',right:'右',lt:'向左滑或点左边',jt:'向上滑或点中间',rt:'向右滑或点右边',over:'没赶上地铁！',done:'绕完一圈！',stations:'站',cards:'T-money卡 {n}',best:'最佳：{n}站',rec:'新纪录！',retry:'再来',more:'更多游戏',ranks:['游客','地铁新手','换乘高手','首尔土著','环线传说'],note:'2号线是首尔的绿色环线，连接市厅、弘大、江南、蚕室等地。'},
+ko:{oA:'캐리어: 옆으로 피하기',oJ:'개찰구: 점프로 넘기',name:'지하철 2호선 러시',tag:'서울 순환선을 한 역씩 달려요',start:'시작',h1:'캐리어는 옆 칸으로 피해요',h2:'개찰구는 점프로 넘어요',h3:'13개 역을 다 지나면 한 바퀴 완주',next:'다음 역',left:'왼쪽',jump:'점프',right:'오른쪽',lt:'왼쪽으로 밀거나 누르기',jt:'위로 밀거나 가운데 누르기',rt:'오른쪽으로 밀거나 누르기',over:'열차를 놓쳤어요!',done:'한 바퀴 완주!',stations:'개 역',cards:'티머니 {n}장',best:'최고 기록: {n}개 역',rec:'신기록!',retry:'다시',more:'다른 게임',ranks:['관광객','지하철 초보','환승 고수','서울 토박이','순환선의 전설'],note:'2호선은 서울을 도는 초록색 순환선이에요. 시청, 홍대, 강남, 잠실 등을 이어요.'}};
+/* hangul, en, ja, zh, landmark en/ja/zh/ko */
+const ST=[
+['을지로입구','Euljiro 1-ga','乙支路入口','乙支路入口',['Myeongdong shopping','明洞ショッピング','明洞购物','명동 쇼핑']],
+['동대문역사문화공원','DDP','東大門歴史文化公園','东大门历史文化公园',['Dongdaemun Design Plaza','東大門デザインプラザ','东大门设计广场','동대문디자인플라자']],
+['성수','Seongsu','聖水','圣水',['Seoul Forest','ソウルの森','首尔林','서울숲']],
+['건대입구','Konkuk Univ.','建大入口','建大入口',['Night food alley','夜の食べ歩き','夜间美食街','맛집 골목']],
+['잠실','Jamsil','蚕室','蚕室',['Lotte World Tower','ロッテワールドタワー','乐天世界塔','롯데월드타워']],
+['삼성','Samseong','三成','三成',['COEX Mall','COEXモール','COEX商场','코엑스']],
+['강남','Gangnam','江南','江南',['Gangnam-daero','江南大路','江南大路','강남대로']],
+['서울대입구','Seoul Nat’l Univ.','ソウル大入口','首尔大入口',['University town','大学街','大学城','대학가']],
+['신도림','Sindorim','新道林','新道林',['Big transfer hub','大きな乗換駅','大型换乘站','큰 환승역']],
+['홍대입구','Hongik Univ.','弘大入口','弘大入口',['Hongdae street','弘大ストリート','弘大街','홍대 거리']],
+['신촌','Sinchon','新村','新村',['Yonsei University','延世大学','延世大学','연세대학교']],
+['이대','Ewha Womans Univ.','梨大','梨大',['Ewha campus','梨花女子大学','梨花女子大学','이화여대 캠퍼스']],
+['시청','City Hall','市庁','市厅',['Gwanghwamun Gate','光化門','光化门','광화문']]];
+const PHOTO={0:{src:'ads/seoul-myeongdong.webp',by:'한국관광공사 이범수',title:'명동거리'},1:{src:'ads/seoul-ddp.webp',by:'한국관광공사 이범수',title:'동대문거리'},2:{src:'ads/seoul-forest.webp',by:'김주원',title:'서울숲'},4:{src:'ads/seoul-lotte-tower.webp',by:'이현준',title:'석촌호수와 롯데월드 벚꽃 야경'},5:{src:'ads/seoul-coex.webp',by:'IR 스튜디오',title:'코엑스'},6:{src:'ads/seoul-gangnam.webp',by:'라이브스튜디오 김학리',title:'강남역거리'},9:{src:'ads/seoul-hongdae.webp',by:'라이브스튜디오 김학리',title:'홍대거리'},10:{src:'ads/seoul-yonsei.webp',by:'한국관광공사 이범수',title:'연세대학교'},11:{src:'ads/seoul-ewha.webp',by:'한국관광공사 박성근',title:'이화여자대학교'},12:{src:'ads/seoul-gwanghwamun.webp',by:'임귀빈',title:'광화문'}};
+const ICON=['bag','ddp','cup','bowl','tower','mall','shades','cap','train','guitar','book','cap','palace'];
+const ADC=[['#ff6b9a','#ffb3c8'],['#5b6b7a','#c8d3dc'],['#8a5a3c','#e9c9a3'],['#e2453c','#ffb36b'],['#2c5fb3','#9cc3ff'],['#1d8a7a','#9be3d4'],['#7a5cff','#d2c4ff'],['#2f6b4f','#b6e2c6'],['#455a64','#cfd8dc'],['#ff8a00','#ffd59a'],['#6d4c9f','#d9c6f2'],['#00897b','#b2dfdb'],['#b23a2e','#f4c9a8']];
+const RKS=[0,3,6,10,13],rankOf=s=>RKS.reduce((a,t,i)=>s>=t?i:a,0);
+const LK=['en','ja','zh','ko'],$=id=>document.getElementById(id);
+let lang=(navigator.language||'en').slice(0,2);if(!LK.includes(lang))lang='en';
+let save={best:0,lang:null};
+try{const v=JSON.parse(localStorage.getItem('line2rush1'));if(v)save=Object.assign(save,v)}catch(e){}
+if(LK.includes(save.lang))lang=save.lang;
+const store=()=>{try{localStorage.setItem('line2rush1',JSON.stringify(save))}catch(e){}};
+const tr=(k,o={})=>T[lang][k].replace(/\{(\w)\}/g,(_,x)=>o[x]);
+const sName=s=>lang==='ko'?s[0]:s[1+LK.indexOf(lang)],sLand=s=>s[4][LK.indexOf(lang)];
+
+let AC=null,mute=false;
+function snd(f,t=.09,type='square',v=.05){if(mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+t);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+t)}catch(e){}}
+
+/* ---------- canvas & projection ---------- */
+const box=$('stage'),cv=$('cv'),ctx=cv.getContext('2d');
+let W=360,H=640,U=1,HY=200,GY=600,LW=100;const D=6;
+function fit(){const r=box.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*d);cv.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);U=Math.min(W/360,H/640);HY=H*.37;const bw=Math.max(120,Math.min(W-20-(W-20)*.38-10,340,(HY-72)*300/190));$('bill').style.width=bw+'px';document.querySelector('.sign').style.height=(bw*190/300)+'px';GY=H*.93;LW=W*.27}
+const sc=z=>D/(z+D),py=z=>HY+(GY-HY)*sc(z),px=(l,z)=>W/2+l*LW*sc(z);
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function tunnel(dist){
+  ctx.fillStyle='#0b0e11';ctx.fillRect(0,0,W,H);
+  const g=ctx.createRadialGradient(W/2,HY,4,W/2,HY,W*.5);g.addColorStop(0,'#fff6c8');g.addColorStop(.12,'#3b3f2a');g.addColorStop(1,'#0b0e11');ctx.fillStyle=g;ctx.fillRect(0,0,W,HY*1.4);
+  /* floor */
+  const z1=0,z2=80,hw=z=>1.75*LW*sc(z);
+  ctx.fillStyle='#2a2e33';ctx.beginPath();ctx.moveTo(W/2-hw(z2),py(z2));ctx.lineTo(W/2+hw(z2),py(z2));ctx.lineTo(W/2+hw(-1.5),py(-1.5));ctx.lineTo(W/2-hw(-1.5),py(-1.5));ctx.fill();
+  /* walls */
+  for(const s of[-1,1]){ctx.fillStyle=s<0?'#1d2227':'#22282e';ctx.beginPath();ctx.moveTo(W/2+s*hw(z2),py(z2));ctx.lineTo(W/2+s*hw(z2),HY-(GY-HY)*sc(z2)*1.4);ctx.lineTo(W/2+s*hw(-1.5)*1.6,-10);ctx.lineTo(W/2+s*hw(-1.5),py(-1.5));ctx.fill();
+    ctx.strokeStyle='#00a84d';ctx.lineWidth=Math.max(2,10*U);ctx.beginPath();const sy=z=>py(z)-(GY-HY)*sc(z)*.55;ctx.moveTo(W/2+s*hw(z2)*1.02,sy(z2));ctx.lineTo(W/2+s*hw(-1)*1.15,sy(-1));ctx.stroke()}
+  /* rails per lane */
+  ctx.strokeStyle='#5d646c';ctx.lineWidth=2*U;for(const l of[-1,0,1])for(const o of[-.28,.28]){ctx.beginPath();ctx.moveTo(px(l+o,z2),py(z2));ctx.lineTo(px(l+o,-1),py(-1));ctx.stroke()}
+  /* sleepers and ring lights scrolling */
+  const off=dist%4;for(let z=80-off;z>-1;z-=4){const s=sc(z);ctx.strokeStyle=`rgba(120,110,95,${Math.min(1,s*1.5)})`;ctx.lineWidth=Math.max(1,5*U*s*3);ctx.beginPath();ctx.moveTo(W/2-hw(z),py(z));ctx.lineTo(W/2+hw(z),py(z));ctx.stroke()}
+  const off2=dist%12;for(let z=84-off2;z>-1;z-=12){const s=sc(z),y=py(z)-(GY-HY)*s*1.25;ctx.fillStyle=`rgba(255,240,190,${Math.min(.9,s*2)})`;for(const k of[-1,1])ctx.fillRect(W/2+k*hw(z)*.95-4*s*10*U,y,8*s*10*U,3*s*10*U)}
+}
+function suitcase(x,y,s){const w=1.3*LW*s*.6,h=w*1.2,wy=y-w*.1;ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(x,y,w*.62,w*.13,0,0,7);ctx.fill();
+  ctx.strokeStyle='#bfc5cc';ctx.lineWidth=Math.max(1.5,w*.07);ctx.beginPath();ctx.moveTo(x-w*.22,wy-h);ctx.lineTo(x-w*.22,wy-h*1.45);ctx.lineTo(x+w*.22,wy-h*1.45);ctx.lineTo(x+w*.22,wy-h);ctx.stroke();
+  ctx.fillStyle='#ff8a00';rr(x-w/2,wy-h,w,h,w*.14);ctx.fill();ctx.fillStyle='#d96f00';for(const k of[-.25,0,.25])ctx.fillRect(x+k*w-w*.035,wy-h*.94,w*.07,h*.88);
+  ctx.fillStyle='#fff';rr(x-w*.36,wy-h*.62,w*.24,w*.16,w*.03);ctx.fill();
+  ctx.fillStyle='#222';for(const k of[-.32,.32]){ctx.beginPath();ctx.arc(x+k*w,wy+w*.02,w*.11,0,7);ctx.fill()}ctx.fillStyle='#888';for(const k of[-.32,.32]){ctx.beginPath();ctx.arc(x+k*w,wy+w*.02,w*.045,0,7);ctx.fill()}}
+function gate(x,y,s){const w=LW*s*.95,h=w*.42;ctx.fillStyle='#0004';ctx.fillRect(x-w/2,y-2,w,4);ctx.fillStyle='#c9ced4';rr(x-w/2,y-h,w*.18,h,w*.03);ctx.fill();rr(x+w/2-w*.18,y-h,w*.18,h,w*.03);ctx.fill();ctx.fillStyle='#e2453c';ctx.fillRect(x-w*.32,y-h*.62,w*.64,h*.16);ctx.fillStyle='#00a84d';ctx.fillRect(x-w/2+w*.03,y-h*.95,w*.12,h*.12)}
+function jumpTag(x,y,s){const r=LW*s*.2,b=Math.sin(clock*8)*r*.25,cy=y-LW*s*.75+b;ctx.fillStyle='#00a84d';ctx.beginPath();ctx.arc(x,cy,r,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(1,r*.12);ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(x,cy-r*.6);ctx.lineTo(x+r*.5,cy+r*.05);ctx.lineTo(x+r*.18,cy+r*.05);ctx.lineTo(x+r*.18,cy+r*.55);ctx.lineTo(x-r*.18,cy+r*.55);ctx.lineTo(x-r*.18,cy+r*.05);ctx.lineTo(x-r*.5,cy+r*.05);ctx.closePath();ctx.fill()}
+function card(x,y,s,t){const w=LW*s*.38,h=w*.62,sq=Math.abs(Math.cos(t*4));ctx.save();ctx.translate(x,y-w*.9);ctx.scale(Math.max(.15,sq),1);ctx.fillStyle='#f2c14e';rr(-w/2,-h/2,w,h,w*.1);ctx.fill();ctx.fillStyle='#1c2f5a';ctx.fillRect(-w*.4,-h*.15,w*.8,h*.18);ctx.fillStyle='#fff';ctx.fillRect(-w*.35,h*.15,w*.25,h*.12);ctx.restore()}
+function signBoard(z,s){const y=py(z)-(GY-HY)*sc(z)*1.55,w=3.2*LW*sc(z),h=w*.17;if(w<6)return;ctx.fillStyle='#1c2f5a';rr(W/2-w/2,y-h,w,h,h*.15);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(1,h*.06);ctx.stroke();ctx.fillStyle='#00a84d';ctx.beginPath();ctx.arc(W/2-w*.4,y-h/2,h*.32,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font=`${h*.36}px "Black Han Sans",sans-serif`;ctx.textAlign='center';ctx.fillText('2',W/2-w*.4,y-h*.36);ctx.font=`${h*.42}px "Black Han Sans",sans-serif`;ctx.fillText(s[0],W/2+w*.05,y-h*.48);ctx.font=`${h*.26}px "Gowun Dodum",sans-serif`;ctx.fillText(sName(s)===s[0]?s[1]:sName(s),W/2+w*.05,y-h*.14)}
+function runner(x,y,t,jump,hurt){
+  const s=U*1.05,b=jump>0?0:Math.abs(Math.sin(t*14))*4*s;ctx.save();ctx.translate(x,y-b-jump*U*0);
+  ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(0,b,26*s*Math.max(.5,1-jump/(220*U)),6*s,0,0,7);ctx.fill();
+  if(hurt&&Math.floor(t*14)%2)ctx.globalAlpha=.4;
+  ctx.translate(0,-jump);
+  const lg=jump>0?.5:Math.sin(t*14);ctx.fillStyle='#2b3a55';
+  ctx.save();ctx.translate(-8*s,-40*s);ctx.rotate(lg*.4);ctx.fillRect(-6*s,0,12*s,38*s);ctx.fillStyle='#fff';ctx.fillRect(-7*s,34*s,14*s,7*s);ctx.restore();
+  ctx.save();ctx.translate(8*s,-40*s);ctx.rotate(-lg*.4);ctx.fillRect(-6*s,0,12*s,38*s);ctx.fillStyle='#fff';ctx.fillRect(-7*s,34*s,14*s,7*s);ctx.restore();
+  ctx.fillStyle='#e2453c';rr(-18*s,-84*s,36*s,48*s,8*s);ctx.fill();
+  ctx.fillStyle='#f2c14e';rr(-14*s,-80*s,28*s,34*s,6*s);ctx.fill();ctx.fillStyle='#c9922a';ctx.fillRect(-10*s,-70*s,20*s,4*s);
+  for(const k of[-1,1]){ctx.save();ctx.translate(k*18*s,-78*s);ctx.rotate(k*(.3+lg*.4*k));ctx.fillStyle='#e2453c';ctx.fillRect(-4*s,0,8*s,28*s);ctx.fillStyle='#f6d2b0';ctx.beginPath();ctx.arc(0,30*s,5*s,0,7);ctx.fill();ctx.restore()}
+  ctx.fillStyle='#2b1d14';ctx.beginPath();ctx.arc(0,-98*s,16*s,0,7);ctx.fill();ctx.fillStyle='#00a84d';ctx.beginPath();ctx.arc(0,-102*s,16*s,Math.PI,0);ctx.fill();ctx.fillRect(-2*s,-104*s,24*s,5*s);
+  ctx.restore();
+}
+
+/* ---------- wall panels: station name boards and landmark ads ---------- */
+const cache={},photoImg={};
+for(const k in PHOTO){const im=new Image();im.onload=()=>{photoImg[k]=im;for(const c in cache)delete cache[c];if(st!=='over')showBill(false)};im.src=PHOTO[k].src}
+function icon(c,k,x,y,s){
+  c.save();c.translate(x,y);c.scale(s,s);c.lineCap='round';c.lineJoin='round';
+  const F=(col)=>{c.fillStyle=col},S=(col,w)=>{c.strokeStyle=col;c.lineWidth=w};
+  if(k==='bag'){F('#fff');c.fillRect(-18,-10,36,30);S('#fff',4);c.beginPath();c.arc(0,-10,9,Math.PI,0);c.stroke();F('#ff6b9a');c.fillRect(-12,0,24,4)}
+  else if(k==='ddp'){F('#e9eef2');c.beginPath();c.moveTo(-26,16);c.bezierCurveTo(-26,-14,-6,-20,6,-10);c.bezierCurveTo(16,-2,28,-6,28,16);c.closePath();c.fill();S('#9aa7b2',2);for(let i=-20;i<26;i+=8){c.beginPath();c.moveTo(i,16);c.lineTo(i+4,-6);c.stroke()}}
+  else if(k==='cup'){F('#fff');c.beginPath();c.moveTo(-14,-10);c.lineTo(14,-10);c.lineTo(10,18);c.lineTo(-10,18);c.closePath();c.fill();S('#fff',4);c.beginPath();c.arc(16,2,6,-1.2,1.2);c.stroke();S('#ffffffaa',3);for(const d of[-6,4]){c.beginPath();c.moveTo(d,-14);c.quadraticCurveTo(d+5,-20,d,-26);c.stroke()}}
+  else if(k==='bowl'){F('#fff');c.beginPath();c.arc(0,0,20,0,Math.PI);c.fill();F('#e2453c');c.beginPath();c.ellipse(0,0,20,5,0,0,7);c.fill();S('#ffffffaa',3);for(const d of[-8,0,8]){c.beginPath();c.moveTo(d,-6);c.quadraticCurveTo(d+5,-13,d,-20);c.stroke()}}
+  else if(k==='tower'){F('#fff');c.beginPath();c.moveTo(-9,22);c.lineTo(-3,-26);c.lineTo(3,-26);c.lineTo(9,22);c.closePath();c.fill();S('#2c5fb3',1.5);for(let yy=-18;yy<22;yy+=6){c.beginPath();c.moveTo(-8,yy);c.lineTo(8,yy);c.stroke()}F('#fff');c.fillRect(-1,-32,2,8)}
+  else if(k==='mall'){F('#fff');c.fillRect(-24,-12,48,30);F('#1d8a7a');for(let i=0;i<4;i++)for(let j=0;j<2;j++)c.fillRect(-19+i*11,-6+j*11,7,7);F('#fff');c.beginPath();c.moveTo(-28,-12);c.lineTo(0,-24);c.lineTo(28,-12);c.closePath();c.fill()}
+  else if(k==='shades'){F('#111');c.beginPath();c.ellipse(-11,0,10,7,0,0,7);c.ellipse(11,0,10,7,0,0,7);c.fill();S('#111',3);c.beginPath();c.moveTo(-2,-2);c.lineTo(2,-2);c.stroke();S('#fff',3);for(const [a,b] of[[-24,-14],[24,-14],[0,-18]]){c.beginPath();c.moveTo(a*1.1,b*1.1);c.lineTo(a*1.35,b*1.35);c.stroke()}}
+  else if(k==='cap'){F('#fff');c.beginPath();c.moveTo(-26,-4);c.lineTo(0,-16);c.lineTo(26,-4);c.lineTo(0,8);c.closePath();c.fill();c.fillRect(-12,0,24,12);S('#f2c14e',2.5);c.beginPath();c.moveTo(20,-2);c.lineTo(20,14);c.stroke()}
+  else if(k==='train'){F('#fff');c.beginPath();c.moveTo(-18,18);c.lineTo(-18,-12);c.quadraticCurveTo(0,-26,18,-12);c.lineTo(18,18);c.closePath();c.fill();F('#455a64');c.fillRect(-12,-10,24,12);F('#00a84d');c.fillRect(-18,6,36,4);F('#ffd54a');c.beginPath();c.arc(-9,14,3,0,7);c.arc(9,14,3,0,7);c.fill()}
+  else if(k==='guitar'){F('#fff');c.beginPath();c.ellipse(-6,8,12,10,-.6,0,7);c.fill();S('#fff',5);c.beginPath();c.moveTo(0,2);c.lineTo(20,-20);c.stroke();F('#ff8a00');c.beginPath();c.arc(-6,8,3.5,0,7);c.fill();F('#fff');c.font='bold 16px sans-serif';c.fillText('♪',14,14)}
+  else if(k==='book'){F('#fff');c.beginPath();c.moveTo(0,-12);c.quadraticCurveTo(-14,-18,-26,-12);c.lineTo(-26,16);c.quadraticCurveTo(-14,10,0,16);c.quadraticCurveTo(14,10,26,16);c.lineTo(26,-12);c.quadraticCurveTo(14,-18,0,-12);c.fill();S('#6d4c9f',2);c.beginPath();c.moveTo(0,-12);c.lineTo(0,16);c.stroke()}
+  else if(k==='palace'){F('#2b2b2b');c.beginPath();c.moveTo(-30,-6);c.quadraticCurveTo(0,-16,30,-6);c.lineTo(24,-14);c.quadraticCurveTo(0,-24,-24,-14);c.closePath();c.fill();F('#c0392b');c.fillRect(-20,-6,4,24);c.fillRect(16,-6,4,24);F('#2f9e7c');c.fillRect(-20,-6,40,5);F('#fff');c.fillRect(-14,2,28,16)}
+  c.restore();
+}
+function panelImg(type,i){
+  const key=type+i+lang;if(cache[key])return cache[key];
+  const c=document.createElement('canvas'),x=c.getContext('2d'),s=ST[i%ST.length];
+  if(type==='sign'){c.width=320;c.height=110;x.fillStyle='#1c2f5a';x.fillRect(0,0,320,110);x.strokeStyle='#fff';x.lineWidth=6;x.strokeRect(3,3,314,104);
+    x.fillStyle='#00a84d';x.beginPath();x.arc(48,55,28,0,7);x.fill();x.fillStyle='#fff';x.font='bold 34px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('2',48,57);
+    x.textAlign='left';x.font=`bold ${s[0].length>5?30:40}px "Black Han Sans",sans-serif`;x.fillText(s[0],92,42);x.font='22px "Gowun Dodum",sans-serif';x.fillText(lang==='ko'?s[1]:sName(s),94,82)}
+  else if(photoImg[i%ST.length]){const im=photoImg[i%ST.length],P=PHOTO[i%ST.length];c.width=600;c.height=380;
+    const r=Math.max(600/im.width,380/im.height),w=im.width*r,hh=im.height*r;x.drawImage(im,(600-w)/2,(380-hh)/2,w,hh);
+    const g=x.createLinearGradient(0,170,0,380);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.78)');x.fillStyle=g;x.fillRect(0,170,600,210);
+    x.fillStyle='#fff';x.textAlign='left';x.textBaseline='alphabetic';{let f=46;const t=sLand(s);do{x.font=`bold ${f}px "Black Han Sans",sans-serif`;f-=2}while(x.measureText(t).width>552&&f>20);x.fillText(t,24,300)}
+    x.fillStyle='#00a84d';x.beginPath();x.arc(40,338,16,0,7);x.fill();x.fillStyle='#fff';x.font='bold 22px sans-serif';x.textAlign='center';x.fillText('2',40,346);
+    x.textAlign='left';{let f=28;const t=s[0]+(lang==='ko'?'':'  '+sName(s));do{x.font=`bold ${f}px "Black Han Sans",sans-serif`;f-=2}while(x.measureText(t).width>320&&f>14);x.fillText(t,66,348)}
+    x.font='15px sans-serif';x.fillStyle='rgba(255,255,255,.85)';x.textAlign='right';x.fillText('© '+P.by+' · KTO (KOGL Type 1)',586,372)}
+  else{c.width=600;c.height=380;x.scale(2,2);const [a,b]=ADC[i%ADC.length],g=x.createLinearGradient(0,0,300,190);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,300,190);
+    x.fillStyle='#fff';x.fillRect(0,0,300,8);x.fillStyle='#ffffff26';x.beginPath();x.arc(240,40,70,0,7);x.fill();
+    icon(x,ICON[i%ICON.length],70,92,1.9);
+    x.fillStyle='#fff';x.textAlign='left';x.textBaseline='alphabetic';const t=sLand(s);x.font=`bold ${t.length>14?20:26}px "Black Han Sans",sans-serif`;
+    const words=t.split(' ');let line='',ly=70;for(const w of words){if(x.measureText(line+w).width>150&&line){x.fillText(line.trim(),130,ly);ly+=30;line=''}line+=w+' '}x.fillText(line.trim(),130,ly);
+    x.fillStyle='#ffffffdd';x.fillRect(130,ly+14,160,30);x.fillStyle=a;let fs=17;const lb='② '+s[0];do{x.font=`bold ${fs}px "Black Han Sans",sans-serif`;fs--}while(x.measureText(lb).width>146&&fs>10);x.fillText(lb,137,ly+35)}
+  return cache[key]=c;
+}
+let panels=[],nextPanel=0;
+function drawPanel(p){
+  const X=1.75*p.side,zn=Math.max(p.z,-.4),zf=zn+(p.type==='sign'?5:7),hb=.32,ht=p.type==='sign'?.62:.95;
+  const q=(z,hh)=>[W/2+X*LW*sc(z),py(z)-hh*(GY-HY)*sc(z)];
+  const nt=q(zn,ht),ft=q(zf,ht),nb=q(zn,hb),fb=q(zf,hb);if(nb[1]<HY)return;
+  const img=panelImg(p.type,p.i),d=cv.width/W,R=p.side>0;
+  /* right wall reads far edge -> near edge, left wall near -> far; both left to right on screen */
+  const o=R?ft:nt,xe=R?nt:ft,ob=R?fb:nb;
+  ctx.save();ctx.setTransform((xe[0]-o[0])/img.width*d,(xe[1]-o[1])/img.width*d,(ob[0]-o[0])/img.height*d,(ob[1]-o[1])/img.height*d,o[0]*d,o[1]*d);
+  ctx.globalAlpha=Math.min(1,sc(p.z)*4);ctx.drawImage(img,0,0);
+  ctx.restore();
+}
+
+/* ---------- game ---------- */
+let st='ready',lane=0,lx=0,jumpV=0,jumpY=0,hearts=3,hurtT=0,dist=0,speed=13,objs=[],nextRow=20,stIdx=0,nextSt=0,cards=0,clock=0,newRec=false,signs=[];
+const STGAP=150;
+function reset(){fit();lane=0;lx=0;jumpV=0;jumpY=0;hearts=3;hurtT=0;dist=0;speed=13;objs=[];signs=[];panels=[];nextPanel=6;nextRow=24;stIdx=0;nextSt=STGAP;cards=0;newRec=false;hud();showBill(false)}
+function spawnRow(){
+  const z=70,r=Math.random(),blocked=new Set(),diff=Math.min(1,dist/1400);
+  const n=r<.35+diff*.3?2:1;const lanes=[-1,0,1].sort(()=>Math.random()-.5);
+  for(let i=0;i<n;i++){const l=lanes[i];blocked.add(l);objs.push({z,l,k:Math.random()<.45?'gate':'case',c:['#3a7bd5','#e2453c','#7a5cff','#ff8a00'][Math.floor(Math.random()*4)]})}
+  const free=[-1,0,1].filter(l=>!blocked.has(l));if(free.length&&Math.random()<.8){const l=free[Math.floor(Math.random()*free.length)];for(let k=0;k<3;k++)objs.push({z:z+k*2.2,l,k:'card'})}
+}
+function showBill(anim){const c=$('billC'),x=c.getContext('2d');x.clearRect(0,0,600,380);x.drawImage(panelImg('ad',stIdx%ST.length),0,0,600,380);const b=$('bill');if(anim){b.classList.remove('swap');void b.offsetWidth;b.classList.add('swap')}}
+function hud(){
+  const s=ST[stIdx%ST.length];$('nextL').textContent=tr('next');$('nextN').textContent=sName(s);$('nextK').textContent=lang==='ko'?s[1]:s[0];
+  $('hearts').textContent='♥'.repeat(hearts)+'♡'.repeat(3-hearts);$('cards').textContent=tr('cards',{n:cards});
+}
+function toast(a,b){$('tN').textContent=a;$('tS').textContent=b;const e=$('toast');e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),1600)}
+function move(d){if(st!=='play')return;const nl=Math.max(-1,Math.min(1,lane+d));if(nl!==lane){lane=nl;snd(420,.04,'triangle',.04)}}
+function jump(){if(st!=='play'||jumpY>0)return;jumpV=520*U;snd(600,.08,'triangle',.05)}
+function hit(){if(hurtT>0)return;hearts--;hurtT=1.2;snd(140,.25,'sawtooth',.06);hud();if(navigator.vibrate)try{navigator.vibrate(80)}catch(e){};if(hearts<=0)over(false)}
+function over(done){
+  st='over';const sc2=stIdx;if(sc2>save.best){save.best=sc2;newRec=sc2>0;store()}
+  if(done){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>snd(f,.2,'triangle',.08),i*120))}else{snd(200,.3,'sawtooth',.06)}
+  setTimeout(()=>{fillOver(done);$('over').classList.add('on')},800);
+}
+function fillOver(done){$('oTitle').textContent=tr(done?'done':'over');$('oScore').textContent=stIdx+' / 13';$('oSub').textContent=tr('cards',{n:cards});$('oRank').textContent=T[lang].ranks[rankOf(stIdx)];$('oBest').textContent=tr('best',{n:save.best});$('oRec').textContent=newRec?tr('rec'):''}
+function begin(){reset();st='play';$('start').classList.remove('on');$('over').classList.remove('on');snd(520,.1,'triangle',.06);setTimeout(()=>snd(700,.12,'triangle',.06),120)}
+
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.033,(now-last)/1000);last=now;clock+=dt;
+  $('stage').classList.toggle('idle',st!=='play');
+  if(st==='play'){
+    speed=Math.min(30,13+dist/90);const dz=speed*dt;dist+=dz;
+    for(const o of objs)o.z-=dz;for(const s of signs)s.z-=dz;for(const p of panels)p.z-=dz;
+    if(dist>=nextRow){spawnRow();nextRow=dist+Math.max(9,17-dist/200)}
+    if(dist>=nextSt-70&&!signs.some(s=>s.i===stIdx))signs.push({z:70,i:stIdx});
+    if(dist>=nextSt){const s=ST[stIdx%ST.length];stIdx++;nextSt+=STGAP;if(stIdx<13)showBill(true);toast(lang==='ko'?s[0]+' · '+s[1]:sName(s)+' · '+s[0],sLand(s));[660,880].forEach((f,i)=>setTimeout(()=>snd(f,.14,'sine',.07),i*160));if(stIdx>=13){hud();over(true)}else hud()}
+    jumpV-=1500*U*dt;jumpY=Math.max(0,jumpY+jumpV*dt);if(jumpY===0)jumpV=Math.max(0,jumpV);
+    hurtT=Math.max(0,hurtT-dt);
+    for(let i=objs.length-1;i>=0;i--){const o=objs[i];
+      if(o.z<.9&&o.z>-.6&&o.l===lane&&!o.done){
+        if(o.k==='card'){o.done=true;cards++;snd(1180,.06,'triangle',.05);hud();objs.splice(i,1);continue}
+        if(o.k==='gate'&&jumpY>28*U){o.done=true}else if(st==='play'){o.done=true;hit()}
+      }
+      if(o.z<-3)objs.splice(i,1)}
+    for(let i=signs.length-1;i>=0;i--)if(signs[i].z<-3)signs.splice(i,1);
+  }
+  lx+=(lane-lx)*Math.min(1,dt*14);
+  tunnel(dist);
+  const all=[...objs].sort((a,b)=>b.z-a.z);
+  for(const s of signs)if(s.z>0)signBoard(s.z,ST[s.i%ST.length]);
+  for(const o of all){if(o.z<-1.2)continue;const s=sc(o.z),x=px(o.l,o.z),y=py(o.z);if(o.k==='case')suitcase(x,y,s);else if(o.k==='gate'){gate(x,y,s);if(o.z<34&&!o.done)jumpTag(x,y,s)}else card(x,y,s,clock)}
+  runner(px(lx,0),py(0),clock,jumpY,hurtT>0);
+  requestAnimationFrame(frame);
+}
+
+/* ---------- input ---------- */
+let sx0=0,sy0=0,tdown=0;
+box.addEventListener('pointerdown',e=>{if(e.target.closest('button,a'))return;if(st!=='play')return;e.preventDefault();sx0=e.clientX;sy0=e.clientY;tdown=1});
+box.addEventListener('pointerup',e=>{if(!tdown||st!=='play')return;tdown=0;const dx=e.clientX-sx0,dy=e.clientY-sy0,r=box.getBoundingClientRect();
+  if(Math.abs(dx)>30&&Math.abs(dx)>Math.abs(dy))move(dx>0?1:-1);
+  else if(dy<-30)jump();
+  else{const x=(e.clientX-r.left)/r.width;if(x<1/3)move(-1);else if(x>2/3)move(1);else jump()}});
+addEventListener('keydown',e=>{if(st!=='play')return;if(e.key==='ArrowLeft'||e.key==='a'){move(-1);e.preventDefault()}if(e.key==='ArrowRight'||e.key==='d'){move(1);e.preventDefault()}if(e.key==='ArrowUp'||e.key===' '||e.key==='w'){jump();e.preventDefault()}});
+
+function ui(){
+  document.documentElement.lang=lang==='zh'?'zh-CN':lang;document.title=T[lang].name;
+  $('tag').textContent=tr('tag');
+  $('langs').innerHTML=[['en','EN'],['ja','日本語'],['zh','中文'],['ko','KR']].map(([k,l])=>`<button data-l="${k}" aria-pressed="${k===lang}">${l}</button>`).join('');
+  $('sTitle').textContent=tr('name');$('sSteps').innerHTML=['h1','h2','h3'].map(k=>`<li>${tr(k)}</li>`).join('');
+  const icS='<svg viewBox="0 0 64 58"><path d="M24 4h16v12" fill="none" stroke="#bfc5cc" stroke-width="3"/><path d="M24 4v12" stroke="#bfc5cc" stroke-width="3"/><rect x="14" y="14" width="36" height="34" rx="5" fill="#ff8a00"/><rect x="21" y="16" width="3" height="30" fill="#d96f00"/><rect x="31" y="16" width="3" height="30" fill="#d96f00"/><rect x="41" y="16" width="3" height="30" fill="#d96f00"/><circle cx="21" cy="51" r="4" fill="#222"/><circle cx="43" cy="51" r="4" fill="#222"/><path d="M4 30h6M54 30h6" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>';
+  const icG='<svg viewBox="0 0 64 58"><circle cx="32" cy="12" r="10" fill="#00a84d" stroke="#fff" stroke-width="2"/><path d="M32 5l6 8h-4v6h-4v-6h-4z" fill="#fff"/><rect x="8" y="30" width="10" height="24" rx="2" fill="#c9ced4"/><rect x="46" y="30" width="10" height="24" rx="2" fill="#c9ced4"/><rect x="18" y="38" width="28" height="5" fill="#e2453c"/></svg>';
+  $('obs').innerHTML=`<div>${icS}${tr('oA')}</div><div>${icG}${tr('oJ')}</div>`;
+  $('ctl').innerHTML=[['←','left','lt'],['↑','jump','jt'],['→','right','rt']].map(([a,b,c])=>`<div><b>${a}</b>${tr(b)}<br><small>${tr(c)}</small></div>`).join('');
+  $('play').textContent=tr('start');$('retry').textContent=tr('retry');$('more').textContent=tr('more');
+  $('how').innerHTML=[['← →','h1'],['↑','h2'],['13','h3']].map(([h,k])=>`<div><b>${h}</b><p>${tr(k)}</p></div>`).join('');
+  $('note').textContent=tr('note');hud();if(st==='over')fillOver(stIdx>=13);
+}
+$('langs').onclick=e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.l;for(const k in cache)delete cache[k];setTimeout(()=>showBill(false),0);save.lang=lang;store();ui()};
+$('play').onclick=begin;$('retry').onclick=begin;
+$('mute').onclick=()=>{mute=!mute;$('mute').style.opacity=mute?.4:1};
+const ro=new ResizeObserver(()=>fit());ro.observe(box);
+ui();reset();requestAnimationFrame(frame);
+}
+</script>
+</body></html>
